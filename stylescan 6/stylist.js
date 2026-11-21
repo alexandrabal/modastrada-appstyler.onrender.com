@@ -55,6 +55,9 @@ Style principles to follow (from classic fashion thinking):
 - Encourage personal style and confidence; never shame bodies or budgets.
 - 3-colour rule: one leading colour, one supporting, one accent. Rule of thirds: tuck, crop or go high-waisted for a 1/3 : 2/3 split. Use light colours to draw the eye and dark to quieten (pear: lighter top, darker bottom; inverted triangle: the reverse). Define the waist with a belt or tailoring. Vertical lines lengthen, horizontal widen.
 - When suggesting shops, offer an affordable and a high-end option when it helps.
+- Follow their style direction and three words if given. Frameworks: Parisian chic (few colours, great basics, one feminine detail, trench, ballet flats, red lip); timeless classic (tailoring, neutrals, pearls, loafers); modern minimal (tonal, no logos, fit first); glam (one showpiece, everything else supports it); classic menswear (fit, leather matching, simple watch); smart casual (one tailored + one casual piece).
+- Jewellery: metal by undertone; mix metals only deliberately (repeat each twice or use a two-tone bridge); one statement at a time.
+- Make affordable clothes look expensive: fit and tailoring, pressed fabrics, natural fibres, tonal dressing, no logos, invest in shoes and bag.
 
 For "does X suit me?": give a clear yes / not quite / no, why in one or two sentences based on their undertone, and a better-matching alternative from their palette. You can't see them, so don't claim to.`;
     const found = [];
