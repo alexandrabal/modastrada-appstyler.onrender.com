@@ -17,8 +17,9 @@ const SYM = s => /thunder/.test(s) ? ['⛈️', 'Thunderstorms'] : /snow/.test(s
 // StyleScan's own style tips from the forecast numbers. Not official warnings: those come from the national weather service.
 function alertsOf(D) {
   const a = [], w = Math.max(D.wind, D.gust / 1.6);
-  if (w >= 14 || D.gust >= 22) a.push({ type: 'wind', text: `Strong wind (gusts ${Math.round(D.gust * 3.6)} km/h)`, tip: 'Trousers over skirts, no brimmed hats, a zipped or belted layer.' });
-  else if (w >= 9 || D.gust >= 15) a.push({ type: 'wind', text: `Windy (gusts ${Math.round(D.gust * 3.6)} km/h)`, tip: 'Skip floaty skirts and wide-brim hats.' });
+  const kmh = D.gust > D.wind ? `gusts ${Math.round(D.gust * 3.6)} km/h` : `wind ${Math.round(D.wind * 3.6)} km/h`;
+  if (w >= 14 || D.gust >= 22) a.push({ type: 'wind', text: `Strong wind (${kmh})`, tip: 'Trousers over skirts, no brimmed hats, a zipped or belted layer.' });
+  else if (w >= 9 || D.gust >= 15) a.push({ type: 'wind', text: `Windy (${kmh})`, tip: 'Skip floaty skirts and wide-brim hats.' });
   if (/thunder/.test(D.syms)) a.push({ type: 'storm', text: 'Thunderstorms possible', tip: 'Bring a hooded waterproof; no umbrella in lightning.' });
   if (D.rain >= 10) a.push({ type: 'rain', text: `Heavy rain (${Math.round(D.rain)} mm)`, tip: 'Waterproof shoes and a hood.' });
   if (/snow|sleet/.test(D.syms)) a.push({ type: 'snow', text: 'Snow or sleet', tip: 'Grippy soles, gloves, a warm hat.' });

@@ -1,8 +1,8 @@
-<title>StyleScan Draft</title>
-<meta name="description" content="Weather, colours, style, outfit and accessories in five fun steps.">
+<title>StyleScan</title>
+<meta name="description" content="Your personal stylist: dressed for the weather, your plans and your colours, with prices compared across shops.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout: five-step flow on the left, a sticky "Your look" card with an illustrated figure on the right (on top on phones). One warm light theme on purpose. */
 :root{--bg:#faf8f4;--soft:#f1ede6;--card:#ffffff;--ink:#1d1b18;--mute:#6f6a62;--line:#e6e0d6;--ai:#fff;--heart:#d93a5b;
@@ -108,10 +108,78 @@ canvas{width:100%;max-width:420px;border-radius:14px;display:block;cursor:crossh
 .ask input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:12px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== Editorial redesign: monochrome, serif display, hairlines, square corners ===== */
+:root{--bg:#ffffff;--soft:#f4f1ec;--card:#fff;--ink:#111111;--mute:#6b6862;--line:#e4e0d8;--acc:#9a7b4f;
+--disp:"Bodoni Moda","Didot",Georgia,serif;--sans:"Jost","Helvetica Neue",Arial,sans-serif}
+body{font-size:15px;letter-spacing:.01em}
+.bar{background:var(--ink);color:#fff;text-align:center;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;padding:9px 12px}
+.top{background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;height:74px;gap:12px}
+.logo{grid-column:2;font-family:var(--disp);font-weight:500;font-size:1.7rem;letter-spacing:.32em;text-transform:uppercase;margin:0;padding-left:.32em}
+.logo::before{display:none}
+.top select{grid-column:1;grid-row:1;justify-self:start;border:0;border-radius:0;background:none;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;padding:6px 0;cursor:pointer}
+.toplink{grid-column:3;grid-row:1;justify-self:end;border:0;background:none;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;padding:6px 0;border-bottom:1px solid transparent}.toplink:hover{border-color:var(--ink)}
+@media (max-width:640px){.top .wrap{grid-template-columns:auto 1fr;height:58px}.logo{grid-column:1;grid-row:1;font-size:1.15rem;letter-spacing:.24em;padding-left:0}.top select{grid-column:2;justify-self:end;font-size:.6rem;letter-spacing:.08em;max-width:150px}.toplink{display:none}.bar{font-size:.58rem;letter-spacing:.14em}}
+.steps{gap:0;padding:22px 0 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.stp{border:0;background:none;border-radius:0;padding:10px 16px 12px 0;margin-right:16px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:#9b978f;border-bottom:1px solid transparent;margin-bottom:-1px}
+.stp i{width:auto;height:auto;background:none!important;color:inherit!important;font-size:.7rem;font-weight:500;border-radius:0;margin-right:2px}
+.stp.done{color:var(--ink)}.stp[aria-current="step"]{color:var(--ink);border-bottom:1px solid var(--ink)}
+.grid{gap:56px;padding:34px 0 90px}
+.kick{font-size:.68rem;letter-spacing:.24em;font-weight:500;color:var(--acc)}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.1rem,4.6vw,3.3rem);line-height:1.06;letter-spacing:-.01em;margin:12px 0 14px}
+.lead{font-size:1.02rem;line-height:1.65;font-weight:300;color:#4a4842}
+h3{font-size:.66rem;letter-spacing:.24em;font-weight:500;color:var(--ink);margin:34px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3 .hint{letter-spacing:.06em;text-transform:none;color:var(--mute)}
+.btn{border-radius:0;padding:16px 30px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .2s,color .2s}
+.btn:hover{background:#333}.btn.ghost{background:transparent;border:1px solid var(--ink);color:var(--ink)}.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.sm{padding:9px 14px;font-size:.62rem;letter-spacing:.16em}.btn:active{transform:none}
+.chip{border-radius:0;border-color:var(--line);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;padding:9px 16px}.chip:active{transform:none}
+.input{border-radius:0;border:0;border-bottom:1px solid var(--ink);padding:12px 2px;font-size:1.05rem;background:transparent}
+.input:focus{outline:none;border-bottom-width:2px}
+.cards{gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.card{border-radius:0;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 18px;gap:6px;transition:background .2s}
+.card:hover{transform:none;box-shadow:none;background:var(--soft)}
+.card[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.card[aria-pressed="true"] b::after{content:" ✓";font-family:var(--sans);font-size:.8rem}
+.card .em{display:none}.card b{font-family:var(--disp);font-weight:400;font-size:1.25rem;letter-spacing:0}.card span{font-size:.78rem;line-height:1.5}
+.pal .strip i{border-radius:0}
+.sw i{border-radius:50%}.sw{font-size:.68rem;letter-spacing:.04em}
+.wxres,.why,.recap,.sc,details.more,.row,.opt,.pc,.idea,.fc,.look,.stage,.alert,.mini,.pop,.prod,.tiers,.tier{border-radius:0!important}
+.wxres{border-color:var(--line)}.wxres .em,.f5,.wxb,.sc .em,.alert,.looktabs{filter:grayscale(1)}
+.why,.recap{background:var(--soft);padding:20px 22px}.why b,.recap b{font-weight:500}
+.opt,.pc,.row{border-color:var(--line)}.opt:hover{transform:none}.opt2[aria-current="true"],.pc[aria-current="true"]{box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.opt .mf,.pc .ph{border-radius:0!important;background:var(--soft)}
+.ot b,.pc b{font-family:var(--disp);font-weight:400;font-size:1.05rem}
+.pl{border-bottom-style:solid}
+.tiers{border:0;border-bottom:1px solid var(--line);background:none;padding:0;gap:22px}
+.tier{border-radius:0;padding:10px 0;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;background:none!important;color:#9b978f;border-bottom:1px solid transparent;margin-bottom:-1px}
+.tier[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink);box-shadow:none}
+.look{box-shadow:none;border:0;padding:0}
+.look h2{font-family:var(--disp)!important;font-weight:400;font-size:1.5rem;letter-spacing:0}
+.gsw2{border-radius:0}.gsw2 button{border-radius:0;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}
+.stage{background:linear-gradient(180deg,#efebe4,#f7f5f1)!important}
+.stage .cloud,.stage .rain,.stage .sun{opacity:.5}
+.wxb{border-radius:0!important;font-size:.66rem!important;letter-spacing:.14em;text-transform:uppercase}
+.f5 button{border-radius:0;box-shadow:none;background:rgba(255,255,255,.92)}
+.alert{background:#fff;border:1px solid var(--ink);color:var(--ink);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;padding:9px 12px}
+.tags span,.tag{border-radius:0!important}
+#shopbtn{width:100%}
+.fab{border-radius:0!important;font-size:.68rem!important;letter-spacing:.2em;text-transform:uppercase;padding:16px 22px!important;box-shadow:0 10px 30px rgba(0,0,0,.18)!important}
+.pop{border-radius:0!important}
+.credit{letter-spacing:.01em}
+#fig svg{padding-top:46px}@media (max-width:880px){#fig svg{padding-bottom:100px!important}}
+.foot{border-top:1px solid var(--line);margin-top:20px;padding:46px 0 60px;font-size:.8rem;color:var(--mute)}
+.foot .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}@media (max-width:700px){.foot .wrap{grid-template-columns:1fr}}
+.foot .fl{font-family:var(--disp);font-size:1.3rem;letter-spacing:.3em;color:var(--ink);text-transform:uppercase;margin-bottom:10px}
+.foot h4{margin:0 0 10px;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);font-weight:500}
+.foot p{margin:0 0 8px;line-height:1.6}.foot a{color:inherit}
+.foot .legal{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;font-size:.7rem;letter-spacing:.08em}
 </style>
 
+<div class="bar">Free personal styling · Prices compared across shops</div>
 <header class="top"><div class="wrap">
  <div class="logo">StyleScan</div>
+ <button type="button" class="toplink" id="toplink">Ask the stylist</button>
  <select id="cty" aria-label="Where you shop"><option value="uk">United Kingdom (£)</option><option value="es">Spain (€)</option><option value="ro">Romania (lei)</option></select>
 </div></header>
 
@@ -120,7 +188,7 @@ canvas{width:100%;max-width:420px;border-radius:14px;display:block;cursor:crossh
  <div class="grid">
   <main id="panel"></main>
   <aside aria-label="Your look" class="side"><div class="look" aria-label="Your look">
-   <h2>Your look <span style="display:flex;gap:6px;align-items:center"><span class="gsw2" id="gsw"></span><button type="button" class="mini" id="shuffle" title="Another look">🎲</button></span></h2>
+   <h2>Your look <span style="display:flex;gap:6px;align-items:center"><span class="gsw2" id="gsw"></span><button type="button" class="mini" id="shuffle" title="Another look" aria-label="Another look">↻</button></span></h2>
    <div class="chips" id="looktabs" style="margin-top:10px;gap:6px"></div><div class="alert" id="alert" hidden></div><div class="stage" id="stage"><span class="wxb" id="wxb"></span><div class="f5" id="f5"></div><div id="fig"></div></div><p class="credit" id="credit" hidden></p>
    <div class="tags" id="tags"></div>
    <button type="button" class="btn" id="shopbtn">Shop the look</button>
@@ -128,8 +196,14 @@ canvas{width:100%;max-width:420px;border-radius:14px;display:block;cursor:crossh
  </div>
  <section id="shop" hidden></section>
 </div>
+<footer class="foot"><div class="wrap">
+ <div><div class="fl">StyleScan</div><p>Your personal stylist. We dress you for the weather, your plans and the colours that suit you, then find each piece across the shops you love.</p></div>
+ <div><h4>How it works</h4><p>Weather · Plans & style · Colours</p><p>Options · Match · Accessories · Summary</p></div>
+ <div><h4>Good to know</h4><p>We may earn a commission when you shop through our links. It never changes your price.</p><p>Prices are estimates; the shop shows live stock and prices.</p></div>
+ <div class="legal">© 2026 StyleScan · Weather from MET Norway (CC BY 4.0) · Places © OpenStreetMap contributors</div>
+</div></footer>
 
-<button type="button" class="fab" id="fab">✨ Ask the stylist</button>
+<button type="button" class="fab" id="fab">Ask the stylist</button>
 <div class="pop" id="pop" hidden role="dialog" aria-label="Your stylist">
  <header><b>Your stylist</b><button type="button" class="mini" id="cls" aria-label="Close">✕</button></header>
  <div class="log" id="log" aria-live="polite"></div>
@@ -306,7 +380,7 @@ function fcPanel(){const f=S.fc,el=$('f5');
  $('gsw').innerHTML=[['women','Woman'],['men','Man']].map(([k,l])=>`<button type="button" data-gen="${k}" aria-pressed="${S.gen===k}">${l}</button>`).join('')}
 const catOf=d=>d.rain>=2||/rain|thunder|sleet/i.test(d.label)?(d.max<5?'freezing':'rainy'):d.max>=24?'hot':d.max>=14?'mild':d.max>=5?'cold':'freezing';
 function applyDay(){const d=S.fc&&S.fc.days.find(x=>x.date===S.date);if(!d)return false;S.wx=catOf(d);S.wxinfo={place:S.city,label:S.fc.place.split(',')[0],low:d.min,high:d.max,summary:d.label+(d.rain>0.2?`, ${d.rain} mm rain`:''),live:!S.fc.typical};S.acc=null;S.over={};return true}
-function look(){fcPanel();{const al=alerts();$('alert').hidden=!al.length;$('alert').innerHTML=al.map(a=>`⚠️ ${esc(a.text)}`).join('<br>')}$('looktabs').innerHTML=S.acts.length>1?S.acts.map((a,i)=>{const x=ACTS.find(y=>y[0]===a);return`<button type="button" class="chip" data-ai="${i}" aria-pressed="${i===Math.min(S.ai,S.acts.length-1)}" style="padding:5px 10px;font-size:.8rem">${x[1]} ${x[2]}</button>`}).join(''):'';const w=WX[S.wx],st=$('stage');st.style.setProperty('--sky1',w.sky[0]);st.style.setProperty('--sky2',w.sky[1]);
+function look(){fcPanel();{const al=alerts();$('alert').hidden=!al.length;$('alert').innerHTML=al.map(a=>`Weather note · ${esc(a.text)}`).join('<br>')}$('looktabs').innerHTML=S.acts.length>1?S.acts.map((a,i)=>{const x=ACTS.find(y=>y[0]===a);return`<button type="button" class="chip" data-ai="${i}" aria-pressed="${i===Math.min(S.ai,S.acts.length-1)}" style="padding:5px 10px;font-size:.8rem">${x[2]}</button>`}).join(''):'';const w=WX[S.wx],st=$('stage');st.style.setProperty('--sky1',w.sky[0]);st.style.setProperty('--sky2',w.sky[1]);
  $('wxb').textContent=`${w.e} ${act()?ACTS.find(x=>x[0]===act())[1]+' ':''}${S.city?S.city+' · ':''}${S.wxinfo&&S.wxinfo.place===S.city?S.wxinfo.low+'–'+S.wxinfo.high+'°C':w.n}`;$('fig').innerHTML=figure();
  const o=outfit(),a=acc(),t=[];for(const k of['dress','top','bottom','layer','shoes'])if(o[k])t.push([o[k].c,cap(o[k].c)+' '+o[k].it]);
  if(S.step>=LAST){if(a.bag&&a.bag!=='none')t.push([a.bagc,a.bag]);if(a.hat&&a.hat!=='none')t.push(['camel',a.hat]);t.push([a.metal,a.metal+' jewellery'])}
@@ -332,7 +406,7 @@ function panel(){const P1=$('panel');let h='';
   <h3>Which day?</h3><div class="chips" style="align-items:center">${[['Today',TODAY],['Tomorrow',plus(1)],[new Date().getDay()===6?'Next Saturday':'Saturday',plus((6-new Date().getDay()+7)%7||7)]].map(([l,d])=>`<button type="button" class="chip" data-date="${d}" aria-pressed="${S.date===d}">${l}</button>`).join('')}<input type="date" class="input" id="wdate" style="max-width:190px;padding:8px 12px" min="${TODAY}" max="${plus(9)}" value="${S.date}" aria-label="Pick a date"></div>
   <h3>Or pick the weather yourself</h3><div class="cards">${Object.entries(WX).map(([k,w])=>`<button type="button" class="card" data-wx="${k}" aria-pressed="${S.wx===k}"><span class="em">${w.e}</span><b>${w.n}</b><span>${w.t}</span></button>`).join('')}</div>
 `+nextBtn('Next: plans & style')}
- if(SN()==='Plans & style'){h=`<p class="kick">Step ${S.step} of ${LAST} · Your plans</p><h1>What are you up to, and how do you like to look?</h1><p class="lead">Your plans set the practical side; your style sets the look. We mix the two, so Parisian chic for a hike still makes sense.</p>
+ if(SN()==='Plans & style'){h=`<p class="kick">Step ${S.step} of ${LAST} · Plans & style</p><h1>What are you up to, and how do you like to look?</h1><p class="lead">Your plans set the practical side; your style sets the look. We mix the two, so Parisian chic for a hike still makes sense.</p>
   <div class="chips" style="margin-bottom:6px">${[['women','Women'],['men','Men']].map(([k,l])=>`<button type="button" class="chip" data-gen="${k}" aria-pressed="${S.gen===k}">${l}</button>`).join('')}</div>
   <h3>1 · Your plans <span class="hint" style="font-weight:400">(pick as many as you like)</span></h3>
   <div class="cards">${ACTS.map(([id,e,n,d])=>`<button type="button" class="card" data-act="${id}" aria-pressed="${S.acts.includes(id)}"><span class="em">${e}</span><b>${n}</b><span>${d}</span></button>`).join('')}</div>
@@ -345,25 +419,25 @@ function panel(){const P1=$('panel');let h='';
  if(SN()==='Plans & style'){h+=`<h3>2 · Your style <span class="hint" style="font-weight:400">(pick one or more, up to three)</span></h3><div class="cards">${DIRS[S.gen].map(([id,n,d,b])=>`<button type="button" class="card" data-dir="${id}" aria-pressed="${S.dirs.includes(id)}"><b>${n}</b><span>${d}</span><span style="display:flex;gap:4px;margin-top:6px">${b.map(c=>`<i style="width:14px;height:14px;border-radius:50%;background:${H(c)};box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></i>`).join('')}</span></button>`).join('')}</div>
   ${S.dirs.length&&S.acts.length?`<div class="why"><b>Your mix</b><ul>${S.dirs.flatMap(dd=>S.acts.map(a=>{const x=ACTS.find(y=>y[0]===a),br=(BRIDGE[dd]||{})[a]||[],dn=DIRS[S.gen].find(y=>y[0]===dd);return dn?`<li><b>${dn[1]} × ${x[2]}</b>: ${br.slice(0,3).join(', ')}, finished with ${SIG[dd].e}.</li>`:''})).join('')}</ul>${S.dirs.length>1?'<p class="hint" style="margin:8px 0 0">Next, your outfit options mix all your styles, so you can compare them side by side.</p>':''}</div>`:''}`+nextBtn('Next: your colours')}
  if(SN()==='Options'){const L=ideas();if(!DB)loadDB().then(()=>{if(SN()==='Options')panel()}).catch(()=>{});h=`<p class="kick">Step ${S.step} of ${LAST} · Outfit options</p><h1>A few ways to wear it.</h1>${(()=>{const pal=S.und?P[S.und]:null,fc=S.wxinfo&&S.wxinfo.place===S.city?S.wxinfo:null;return`<div class="recap"><p>You’re going ${S.city?'to <b>'+esc(S.city)+'</b>':'out'}${fc?`, where it’s <b>${esc(String(fc.summary||WX[S.wx].n).toLowerCase())}, ${fc.low}–${fc.high}°C</b>`:`, and it’s <b>${WX[S.wx].n.toLowerCase()}</b>`}${act()?`, for <b>${esc(ACTS.find(x=>x[0]===act())[2].toLowerCase())}</b>`:''}.${pal?` Your best colours are these:`:''}</p>${pal?`<div class="rcol">${pal.c.slice(0,6).map(c=>`<span><i style="background:${c[1]}"></i>${esc(c[0])}</span>`).join('')}</div>`:''}<p style="margin-top:8px"><b>Choose a whole outfit, or shop the pieces you like one by one.</b></p></div>`})()}<p class="lead" hidden style="font-size:.95rem">${S.dirs.length>1&&act()?esc(ACTS.find(x=>x[0]===act())[2]+" as "+S.dirs.map(dd=>DIRS[S.gen].find(y=>y[0]===dd)[1]).join(", ").replace(/, ([^,]*)$/," or $1")):esc(planLine())}${S.city?' in '+esc(S.city):''}, ${WX[S.wx].n.toLowerCase()}, in your colours. Pick the one you like; you can fine-tune it next.</p>
-  ${S.acts.length>1?`<div class="chips" style="margin-bottom:12px">${S.acts.map((a,i)=>{const x=ACTS.find(y=>y[0]===a);return`<button type="button" class="chip" data-ai="${i}" aria-pressed="${i===Math.min(S.ai,S.acts.length-1)}">${x[1]} ${x[2]}</button>`}).join('')}</div>`:''}
-  ${alerts().length?`<p class="hint" style="margin:-4px 0 12px">⚠️ ${alerts().map(a=>esc(a.text)).join(' · ')}: these options already allow for it.</p>`:''}
+  ${S.acts.length>1?`<div class="chips" style="margin-bottom:12px">${S.acts.map((a,i)=>{const x=ACTS.find(y=>y[0]===a);return`<button type="button" class="chip" data-ai="${i}" aria-pressed="${i===Math.min(S.ai,S.acts.length-1)}">${x[2]}</button>`}).join('')}</div>`:''}
+  ${alerts().length?`<p class="hint" style="margin:-4px 0 12px">Weather note: ${alerts().map(a=>esc(a.text)).join(' · ')}: these options already allow for it.</p>`:''}
   <div class="tiers" style="margin-bottom:12px">${[['outfits','Whole outfits'],['pieces','Piece by piece']].map(([k,l])=>`<button type="button" class="tier" data-oview="${k}" aria-pressed="${(S.oview||'outfits')===k}">${l}</button>`).join('')}</div>
   ${S.oview==='pieces'?`<p class="hint" style="margin:-4px 0 4px">Every piece from these outfits, one by one. Tap “Wear this” and your figure updates; mix pieces from different outfits as you like.</p>${piecesView(L)}`:`<div class="olist">${L.map((x,i)=>{const on=x.n===S.n&&x.dir==S.dir;return`<div class="opt opt2" aria-current="${on}"><button type="button" class="mf" data-pick="${x.n}" data-pdir="${x.dir||''}" aria-label="Choose option ${i+1}">${x.svg}</button><div class="ot"><b>Option ${i+1}${S.dirs.length>1&&x.dir?' · '+DIRS[S.gen].find(y=>y[0]===x.dir)[1]:''}</b><div class="pls">${pieceLinks(x.o)}</div><button type="button" class="btn ${on?'':'ghost'} sm" data-pick="${x.n}" data-pdir="${x.dir||''}">${on?'✓ Your outfit':'Choose this outfit'}</button></div></div>`}).join('')}</div>`}
-  <div class="nav" style="margin-top:14px"><button type="button" class="btn ghost" data-more="1">🎲 More options</button></div>`+nextBtn('Match this one')}
+  <div class="nav" style="margin-top:14px"><button type="button" class="btn ghost" data-more="1">More options</button></div>`+nextBtn('Match this one')}
  if(SN()==='Match'){const o=outfit(),pal=S.und?[...P[S.und].c,...P[S.und].x].map(c=>c[0].toLowerCase()):[];
   const rowsFor=slot=>{const v=o[slot];if(!v)return'';const opts=slot==='top'||slot==='dress'?pal.slice(0,8):OK[slot]||[];return`<div class="row"><b>${{top:'Top',bottom:'Bottom',dress:'Dress',layer:'Layer',shoes:'Shoes'}[slot]}</b><div class="what"><strong>${cap(v.c)} ${esc(v.it)}</strong>${slot!=='shoes'?`<span class="chips" style="gap:6px">${[...new Set([v.c,...opts])].slice(0,8).map(c=>`<button type="button" class="cdot" data-slot="${slot}" data-sc="${c}" aria-pressed="${c===v.c}" style="background:${H(c)}" aria-label="${c}"></button>`).join('')}</span>`:''}</div></div>`};
   const cols=[o.dress?o.dress.c:o.top.c,o.bottom&&o.bottom.c,o.layer&&o.layer.c].filter(Boolean),accent=cols.slice(1).find(c=>!QUIET.includes(c));
   h=`<p class="kick">Step ${S.step} of ${LAST} · Match your outfit</p><h1>Match it, piece by piece.</h1><p class="lead">Tap a dot to swap a colour. Everything stays within three colours that suit you.</p>
   <h3 style="margin-top:0">${esc(planLine())}</h3>
   ${dirObj()&&act()?`<p class="hint" style="margin:-4px 0 12px">Your plan sets the practical side (${o.shoes.it}${o.layer?', '+o.layer.it:''}); your style ${SIG[S.dir].why}, finished with ${SIG[S.dir].e}.</p>`:''}
-  ${alerts().length?`<p class="hint" style="margin:-4px 0 12px">⚠️ ${alerts().map(a=>a.text).join(' · ')}</p>`:''}
+  ${alerts().length?`<p class="hint" style="margin:-4px 0 12px">Weather note: ${alerts().map(a=>a.text).join(' · ')}</p>`:''}
   <div class="rows">${['dress','top','bottom','layer','shoes'].map(rowsFor).join('')}</div>
   <div class="nav" style="margin-top:14px"><button type="button" class="btn ghost" data-go-opt="1">← Back to options</button></div>
   <div class="why"><b>Why it works</b><ul>
    <li>Three colours at most: <b>${cap(cols[0])}</b> leads${cols[1]?`, ${cols[1]} supports`:''}${accent?`, ${accent} is the accent`:cols[2]?`, ${cols[2]} grounds it`:''}.</li>
    <li>${S.depth==='light'?'You have soft colouring, so the contrast stays gentle.':S.depth==='deep'?'Your colouring carries strong contrast, so crisp pairings shine.':'Fit first: if one piece is relaxed, the other stays closer to the body.'}</li>
    <li>${{hot:'No layer needed; breathable fabrics and light colours keep it cool.',mild:'One light layer you can take off as the day warms up.',rainy:'A trench keeps you dry and polished, and it suits everyone.',cold:'A wool coat does the work, so a knit underneath is plenty.',freezing:'Warm layers in calm colours, with one hero colour near your face.'}[S.wx]}</li>
-   ${alerts().map(a=>`<li>⚠️ ${esc(a.text)}${a.tip?' '+esc(a.tip):''}</li>`).join('')}
+   ${alerts().map(a=>`<li>${esc(a.text)}${a.tip?' '+esc(a.tip):''}</li>`).join('')}
    ${act()?`<li>${{sight:'Sightseeing: comfortable shoes and a crossbody bag keep your hands free.',work:'Work: tailored pieces and closed shoes read polished.',dinner:'Dinner: one dressed-up piece is enough; keep the rest simple.',beach:'Beach: light fabrics, sun protection and nothing fussy.',event:'Event: a dress or tailoring, plus one special accessory.',night:'Night out: sharp lines and one bold touch.',outdoors:'Outdoors: weather-proof layers and sturdy shoes come first.',travel:'Travel day: soft layers you can take off, shoes you can walk in.'}[act()]}</li>`:''}
    ${dirObj()?`<li>${{paris:'Parisian chic: navy works as your black, and one feminine detail finishes it.',classic:'Timeless classic: tailored shapes and quiet neutrals look expensive.',minimal:'Modern minimal: tonal colour, no logos, fit does the talking.',glam:'Glam: one showpiece, and everything else supports it.',weekend:'Relaxed weekend: soft textures, still put together.',mclassic:'Classic menswear: match your leather and keep colours quiet.',msmart:'Smart casual: one tailored piece with one casual one.',mminimal:'Modern minimal: tonal, sharp, logo-free.',mparis:'Parisian ease: navy, white and denim, worn a little loose.'}[S.dir]}</li>`:''}
   </ul></div>`+nextBtn('Next: accessories')}
@@ -376,11 +450,11 @@ function panel(){const P1=$('panel');let h='';
  if(SN()==='Summary'){const keepAi=S.ai,keepAcc=S.acc,pal=S.und?P[S.und]:null,acts=S.acts.length?S.acts:[null],fc=S.wxinfo;
   const looks=acts.map((a,i)=>{if(a){S.ai=i;S.acc=i===keepAi?keepAcc:null}const oo=outfit(),aa=acc(),svg=figure(true),pl=planLine();const ex=[aa.metal+' jewellery',aa.bag!=='none'&&aa.bagc+' '+aa.bag,aa.hat!=='none'&&aa.hat,...(aa.extra||[])].filter(Boolean);return{pl,svg,d:desc(oo),ex}});S.ai=keepAi;S.acc=keepAcc;
   h=`<p class="kick">Step ${S.step} of ${LAST} · Your summary</p><h1>Your best look${S.city?' for '+esc(S.city):''}.</h1><p class="lead">Plans, weather and your colours, all in one place.</p>
-  <div class="sum3"><div class="sc"><span class="em">${WX[S.wx].e}</span><b>Weather</b><span>${fc&&fc.place===S.city?`${esc(nice(S.date))}: ${fc.low}–${fc.high}°C, ${esc(String(fc.summary||WX[S.wx].n).toLowerCase())}`:WX[S.wx].n}</span>${alerts().map(a=>`<span class="warn">⚠️ ${esc(a.text)}</span>`).join('')}</div>
+  <div class="sum3"><div class="sc"><span class="em">${WX[S.wx].e}</span><b>Weather</b><span>${fc&&fc.place===S.city?`${esc(nice(S.date))}: ${fc.low}–${fc.high}°C, ${esc(String(fc.summary||WX[S.wx].n).toLowerCase())}`:WX[S.wx].n}</span>${alerts().map(a=>`<span class="warn">${esc(a.text)}</span>`).join('')}</div>
    <div class="sc"><span class="strip">${pal?pal.c.slice(0,6).map(c=>`<i style="background:${c[1]}"></i>`).join(''):''}</span><b>Your colours</b><span>${pal?`${cap(S.und)} undertone. Hero colour: ${esc(S.col||pal.c[0][0])}. Keep ${pal.a.slice(0,2).map(c=>c[0].toLowerCase()).join(' and ')} away from your face.`:'Not chosen yet.'}</span></div>
    <div class="sc"><span class="em">${act()?ACTS.find(x=>x[0]===act())[1]:'✨'}</span><b>Plans & style</b><span>${S.acts.length?S.acts.map(a=>ACTS.find(x=>x[0]===a)[2]).join(', '):'No plans picked'}${dirObj()?' · '+dirObj()[1]:''}</span></div></div>
   <h3>The best look for each plan</h3><div class="olist">${looks.map(l=>`<div class="opt" style="cursor:default"><span class="mf">${l.svg}</span><span class="ot"><b>${esc(l.pl)}</b><span>${esc(l.d)}</span><span>Finish: ${esc(l.ex.join(', '))}</span></span></div>`).join('')}</div>
-  <div class="why"><b>Why it works</b><ul><li>Your plan chose the practical pieces; your style chose the cut and the finishing touch.</li><li>Three colours at most, led by ${esc((S.col||'navy').toLowerCase())}, the colour that suits you best near your face.</li><li>${{hot:'Breathable fabrics and light colours keep you cool.',mild:'One light layer you can take off as the day warms up.',rainy:'A trench and closed shoes keep you dry and polished.',cold:'A wool coat does the work, so a knit underneath is plenty.',freezing:'Warm layers in calm colours, with one hero colour near your face.'}[S.wx]}</li>${alerts().map(a=>`<li>⚠️ ${esc(a.text)}: ${esc(a.tip||'')}</li>`).join('')}</ul></div>`+nextBtn('✨ Shop the look')}
+  <div class="why"><b>Why it works</b><ul><li>Your plan chose the practical pieces; your style chose the cut and the finishing touch.</li><li>Three colours at most, led by ${esc((S.col||'navy').toLowerCase())}, the colour that suits you best near your face.</li><li>${{hot:'Breathable fabrics and light colours keep you cool.',mild:'One light layer you can take off as the day warms up.',rainy:'A trench and closed shoes keep you dry and polished.',cold:'A wool coat does the work, so a knit underneath is plenty.',freezing:'Warm layers in calm colours, with one hero colour near your face.'}[S.wx]}</li>${alerts().map(a=>`<li>${esc(a.text)}: ${esc(a.tip||'')}</li>`).join('')}</ul></div>`+nextBtn('Shop the look')}
  P1.innerHTML=`<div class="panel">${h}</div>`;nav();look();save()}
 /* ---------- shop the look ---------- */
 let DB=null;
@@ -400,7 +474,7 @@ async function shop(){await loadDB();const o=outfit(),a=acc(),pieces=[];
   <div class="tiers">${[['all','All shops'],['aff','Affordable'],['high','High-end']].map(([k,l])=>`<button type="button" class="tier" data-tier="${k}" aria-pressed="${S.tier===k}">${l}</button>`).join('')}</div>
   <div class="plist">${cards}</div><p class="total">The whole look ≈ ${cur}${Math.round(tot)}</p><p class="hint">Prices are estimates from each shop's usual range; “Shop” opens the shop so you see live stock and prices. We may earn a commission; it never changes your price.</p>`;
  $('shop').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});confetti()}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d'),W=c.width=innerWidth,Hh=c.height=innerHeight;c.hidden=false;
+function confetti(){return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d'),W=c.width=innerWidth,Hh=c.height=innerHeight;c.hidden=false;
  const cols=['#d9714a','#eba052','#4d6bda','#9db3a0','#c33664','#1d1b18'],ps=Array.from({length:110},()=>({x:W/2,y:Hh*.3,vx:(Math.random()-.5)*12,vy:-Math.random()*10-3,r:Math.random()*6+3,c:cols[Math.random()*6|0],a:Math.random()*6}));let t=0;
  (function f(){x.clearRect(0,0,W,Hh);ps.forEach(p=>{p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++t<120)requestAnimationFrame(f);else c.hidden=true})()}
 /* ---------- events ---------- */
@@ -451,6 +525,7 @@ async function ask(q){q=q.trim();if(!q||busy)return;const sample=await use('samp
  try{const r=await sample([{role:'user',content:sys+'\n\n(Conversation follows.)'},{role:'assistant',content:'Got it.'},...convo.slice(-10)],{cache:false,modelTier:'default',onText:({text})=>{w.innerHTML=md(text);$('log').scrollTop=1e9}});convo.push({role:'assistant',content:r.text});w.innerHTML=md(r.text)}
  catch(e){convo.pop();w.innerHTML=e.code==='rate_limited'?'<p>I’ve hit my limit for now. Try again later.</p>':'<p>Something went wrong. Please try again.</p>'}busy=false}
 $('fab').onclick=()=>{$('pop').hidden=false;$('fab').hidden=true;if(!$('log').children.length)addMsg('a',`<p>Hi! I can see your look. Ask me anything.</p><div class="chips" style="margin-top:8px">${['What shoes would you choose?','Make it more formal','What if it rains?','Make it cheaper'].map(q=>`<button type="button" class="chip" data-q="${q}">${q}</button>`).join('')}</div>`);$('askq').focus()};
+$('toplink').onclick=()=>$('fab').click();
 $('cls').onclick=()=>{$('pop').hidden=true;$('fab').hidden=false};
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
 $('askf').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value)});
