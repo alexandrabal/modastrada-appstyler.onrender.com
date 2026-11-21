@@ -38,8 +38,8 @@ function parseCSV(text) {
 }
 
 // Feed colours vary ("Navy Blue", "Ecru", "Bottle Green"): map them to the app's standard names.
-const COLOURS = [['light blue', /light blue|pale blue|sky|powder|baby blue|ice/], ['off-white', /off.?white|ecru|ivory/], ['navy', /navy/], ['burgundy', /burgundy|wine|oxblood|maroon/],
-  ['olive', /olive/], ['khaki', /khaki/], ['sage', /sage/], ['teal', /teal|petrol/], ['camel', /camel|tan\b/], ['rust', /rust|copper|terracotta/], ['mustard', /mustard|ochre/],
+const COLOURS = [['rose gold', /rose gold/], ['gold', /\bgold/], ['silver', /silver/], ['tan', /\btan\b/], ['light blue', /light blue|pale blue|sky|powder|baby blue|ice/], ['off-white', /off.?white|ecru|ivory/], ['navy', /navy/], ['burgundy', /burgundy|wine|oxblood|maroon/],
+  ['olive', /olive/], ['khaki', /khaki/], ['sage', /sage/], ['teal', /teal|petrol/], ['camel', /camel/], ['rust', /rust|copper|terracotta/], ['mustard', /mustard|ochre/],
   ['coral', /coral/], ['orange', /orange/], ['cream', /cream|oat/], ['beige', /beige|stone|sand|nude/], ['brown', /brown|chocolate|chestnut/], ['lilac', /lilac|lavender/],
   ['purple', /purple|plum|aubergine/], ['pink', /pink|rose|blush/], ['red', /red|raspberry/], ['green', /green|emerald|forest/], ['blue', /blue|cobalt|denim/],
   ['grey', /grey|gray|charcoal/], ['black', /black/], ['white', /white/]];
