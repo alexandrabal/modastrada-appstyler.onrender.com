@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f4">
-<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="StyleScan"><link rel="apple-touch-icon" href="/icon.svg">
 <title>StyleScan</title>
 <meta name="description" content="Find the colours that suit you, pick your style, and compare prices across stores.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -167,7 +167,7 @@ body{background:var(--bg)}
 .qchips{justify-content:center;max-width:760px;margin:12px auto 0}
 .qchip{background:#fff;font-size:.84rem;text-align:left}.qchip span{margin-right:2px}
 .qchip:hover{border-color:var(--ink);transform:translateY(-1px)}
-@media (max-width:640px){.qchips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.qchip{flex:none}}
+@media (max-width:640px){.hero .qchips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.qchip{flex:none}}
 .dots.small{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.dots.small .sw i{width:36px;height:36px}
 .cchip{display:inline-flex;align-items:center;gap:6px}.cchip i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 /* palette cards as fabric swatches */
@@ -186,6 +186,26 @@ body{background:var(--bg)}
 .piece:hover{border-color:var(--ink)}.piece i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .pairs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:.84rem;color:var(--mute)}
 .m .chip{text-align:left}
+/* app feel + fun */
+.sticker{display:inline-block;transform:rotate(-3deg);background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:.82rem;font-weight:600;margin-bottom:18px;box-shadow:0 4px 14px rgba(40,30,10,.08)}
+.mark{background:linear-gradient(90deg,#f3d6a0,#d6a4a4,#9db3a0,#8fb0e8) no-repeat 0 88%/100% .28em;padding:0 .04em}
+.pcard{animation:float 4s ease-in-out infinite}.pcard:nth-child(2){animation-delay:-1.3s}.pcard:nth-child(3){animation-delay:-2.6s}
+.pcard:hover{animation-play-state:paused}
+@keyframes float{50%{translate:0 -5px}}
+.sw[aria-pressed="true"] i{animation:pop .35s}.heart[aria-pressed="true"]{animation:pop .35s}.piece:active,.chip:active,.btn:active{transform:scale(.96)}
+@keyframes pop{40%{transform:scale(1.22)}}
+.match.flash{animation:flash 1.2s}@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #f3d6a0}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--ai);padding:10px 16px;border-radius:12px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:rise2 .25s ease;max-width:calc(100vw - 32px)}
+@keyframes rise2{from{opacity:0;translate:0 10px}}
+.tabbar{display:none}
+@media (max-width:640px){
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+ .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:.68rem;font-weight:600;color:var(--mute);padding:4px 0;cursor:pointer}
+ .tabbar button[aria-current="page"]{color:var(--ink)}.tabbar button[aria-current="page"] svg{stroke-width:2.3}
+ .fab{display:none}body{padding-bottom:76px}footer{padding-bottom:24px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ .hero .start .btn{flex:1 1 40%}
+}
 </style>
 </head>
 <body>
@@ -199,12 +219,13 @@ body{background:var(--bg)}
 
 <main>
 <div class="hero" id="home"><div class="wrap">
- <h1>Wear the colours that work for you.</h1>
+ <span class="sticker">✨ Free colour test</span>
+ <h1>Wear the <span class="mark">colours</span> that work for you.</h1>
  <p>Find your palette, pick a style for your shape, and compare prices across the shops you already use.</p>
  <form class="ask-hero" id="herof"><input id="heroq" placeholder="Ask your stylist… e.g. what should I pack for Lisbon?" autocomplete="off" aria-label="Ask your stylist"><button class="round" type="submit" aria-label="Ask"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
  <p class="hint wx">Tell it where and when. It plans outfits around the weather and your colours.</p>
  <div class="chips qchips"><button type="button" class="chip qchip" data-hq="Beach weekend in Barcelona, what do I pack?"><span aria-hidden="true">☀️</span> Beach weekend in Barcelona, what do I pack?</button><button type="button" class="chip qchip" data-hq="Rainy Monday in London, what do I wear to work?"><span aria-hidden="true">🌧️</span> Rainy Monday in London, what do I wear to work?</button><button type="button" class="chip qchip" data-hq="Christmas market in Vienna, how do I stay warm and cute?"><span aria-hidden="true">❄️</span> Christmas market in Vienna, how do I stay warm and cute?</button><button type="button" class="chip qchip" data-hq="First date in Paris tonight, what if it gets chilly?"><span aria-hidden="true">🌤️</span> First date in Paris tonight, what if it gets chilly?</button><button type="button" class="chip qchip" data-hq="Ski trip to the Alps in January, what do I need?"><span aria-hidden="true">🎿</span> Ski trip to the Alps in January, what do I need?</button><button type="button" class="chip qchip" data-hq="Spring wedding in Lisbon, what should I wear?"><span aria-hidden="true">🌸</span> Spring wedding in Lisbon, what should I wear?</button></div>
- <div class="start"><button type="button" class="btn" data-go="1">Find my colours</button><button type="button" class="btn ghost" data-go="2">Browse styles</button></div>
+ <div class="start"><button type="button" class="btn" data-go="1">Find my colours</button><button type="button" class="btn ghost" data-go="2">Browse styles</button><button type="button" class="btn ghost" data-match="1">Match my outfit</button></div>
  <p class="hint small-note">Or tap the palette that looks most like you</p>
  <div class="fan" aria-label="Pick a palette"><button type="button" class="pcard" data-u="warm" data-jump="1" style="--r:-6deg;--tint:#fbf1e2"><span class="strip"><i style="background-color:#f3d6a0"></i><i style="background-color:#eba052"></i><i style="background-color:#d9714a"></i><i style="background-color:#8e9b4e"></i><i style="background-color:#6b4a32"></i></span><b>Golden Hour</b><small>Warm undertone</small></button><button type="button" class="pcard" data-u="neutral" data-jump="1" style="--r:0deg;--tint:#f7efeb"><span class="strip"><i style="background-color:#ecdccf"></i><i style="background-color:#d6a4a4"></i><i style="background-color:#9db3a0"></i><i style="background-color:#7f98b5"></i><i style="background-color:#7a3e4b"></i></span><b>Soft Bloom</b><small>Neutral undertone</small></button><button type="button" class="pcard" data-u="cool" data-jump="1" style="--r:6deg;--tint:#eef2fb"><span class="strip"><i style="background-color:#dfe8f8"></i><i style="background-color:#4d6bda"></i><i style="background-color:#1e8068"></i><i style="background-color:#7a3576"></i><i style="background-color:#c33664"></i></span><b>Winter Frost</b><small>Cool undertone</small></button></div>
 </div></div>
@@ -287,6 +308,8 @@ body{background:var(--bg)}
  <p class="qleft" id="qleft" hidden></p>
  <form class="ask" id="askf"><button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="askq" placeholder="Ask anything…" autocomplete="off" aria-label="Message your stylist"><button class="go" type="submit">Send</button></form>
 </div>
+<nav class="tabbar" aria-label="App"><button type="button" data-go="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5h1.5a2.5 2.5 0 0 0 0-5"/></svg>Colours</button><button type="button" data-go="2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 15h18l-9-7"/></svg>Style</button><button type="button" data-match="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="8" rx="2"/><rect x="13" y="12" width="8" height="8" rx="2"/><path d="M11 8h4a2 2 0 0 1 2 2v2M13 16H9a2 2 0 0 1-2-2v-2"/></svg>Match</button><button type="button" data-go="3"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Shop</button><button type="button" data-chat="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Stylist</button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <canvas id="confetti" hidden></canvas>
 </div>
 
@@ -309,11 +332,19 @@ function renderMatch(){
  if(!col){$('match').hidden=true;$('match2').innerHTML='';return}
  const k=col[0].toLowerCase(),pr=PAIR[k]||[],O=OUT[gen],a=k.match(/^[aeiou]/)?'an':'a';
  const piece=(c,it)=>`<button type="button" class="piece" data-shop="${nm(c)}|${it}">${dot(c)}${nm(c)} ${it}</button>`;
- const outfits=[['Everyday',0],['Smart',1],['Weekend',2]].map(([t,n])=>`<div class="outfit"><b>${t}</b>${piece(k,O.top[n])}<span>+</span>${piece(pr[n*2%pr.length]||'navy',O.bottom[n])}<span>+</span>${piece(pr[(n*2+1)%pr.length]||'camel',O.layer[n])}</div>`).join('');
+ const kd=sty?kind(sty):null,slot=!kd?'top':kd==='coat'?'layer':kd==='trousers'||kd==='skirt'?'bottom':kd==='dress'?'dress':'top';
+ const outfits=[['Everyday',0],['Smart',1],['Weekend',2]].map(([t,n])=>{const c1=pr[n*2%pr.length]||'navy',c2=pr[(n*2+1)%pr.length]||'camel';let parts;
+  if(slot==='dress')parts=[piece(k,sty),piece(c1,O.layer[n])];
+  else{const mine=sty||O[slot][n],other=['top','bottom','layer'].filter(x=>x!==slot);parts=[piece(k,slot==='top'?mine:O.top[n]),'',''];
+   parts={top:slot==='top'?piece(k,mine):piece(c1,O.top[n]),bottom:slot==='bottom'?piece(k,mine):piece(slot==='top'?c1:c2,O.bottom[n]),layer:slot==='layer'?piece(k,mine):piece(c2,O.layer[n])};parts=[parts.top,parts.bottom,parts.layer]}
+  return`<div class="outfit"><b>${t}</b>${parts.join('<span>+</span>')}</div>`}).join('');
  $('match').hidden=false;
- $('match').innerHTML=`<h4>${dot(k)}What goes with ${k}?</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="hint">Tap a piece to shop it.</p>`;
+ $('match').innerHTML=`<h4>${dot(k)}${sty?`How to wear your ${k} ${sty}`:`What goes with ${k}?`}</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="hint">Tap a piece to shop it.</p>`;
  $('match2').innerHTML=`<span>Pairs well with ${k}:</span>`+pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('');
 }
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.style.animation='none';e.offsetHeight;e.style.animation='';clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
+function showMatch(){if(!col){toast('Pick a colour first, then I’ll match it for you');go(1);return}const m=$('match');m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});m.classList.remove('flash');m.offsetWidth;m.classList.add('flash')}
+if('IntersectionObserver' in window)addEventListener('DOMContentLoaded',()=>{const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const n=en.target.id==='home'?'0':en.target.id.slice(1);document.querySelectorAll('.tabbar [data-go]').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}}),{rootMargin:'-45% 0px -50% 0px'});['home','s1','s2','s3'].forEach(i=>$(i)&&io.observe($(i)))});
 const SHW={
 hourglass:{n:'Hourglass',r:[['wrap dress','Follows your defined waist'],['flared trousers','Show off the waist and balance the hips'],['blazer','Tailoring echoes your proportions'],['pencil skirt','Follows your curves with a clean line'],['wrap top','Defines the waist']]},
 pear:{n:'Pear',r:[['a-line skirt','Skims the hips without clinging'],['wide-leg trousers','Balance the hips with fuller volume'],['blazer','Builds the shoulder line'],['flared jeans','Balance the hips with a slight flare'],['peplum top','Adds interest up top']]},
@@ -467,12 +498,14 @@ function results(){
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go]');if(!t)return;const d=t.dataset;
  if(d.go){e.preventDefault();go(+d.go);return}
+ if(d.match){showMatch();return}
+ if(d.chat){openChat();return}
  if(d.shop){const[cn,it]=d.shop.split('|');col=[cn,HEX[cn.toLowerCase()]];colSet=true;sty=it;onlySaved=false;shown=8;save();colours();style();looking();search();go(3);return}
  if(d.hq){openChat();ask(d.hq);return}
- if(d.h2){saved.has(d.h2)?saved.delete(d.h2):saved.add(d.h2);try{localStorage.setItem('ssh',JSON.stringify([...saved]))}catch{};t.setAttribute('aria-pressed',saved.has(d.h2));t.textContent=saved.has(d.h2)?'♥':'♡';$('hc').textContent=saved.size?' ('+saved.size+')':'';looking();if(onlySaved)results();return}
+ if(d.h2){saved.has(d.h2)?saved.delete(d.h2):saved.add(d.h2);toast(saved.has(d.h2)?'Saved to your list ♥':'Removed from your list');try{localStorage.setItem('ssh',JSON.stringify([...saved]))}catch{};t.setAttribute('aria-pressed',saved.has(d.h2));t.textContent=saved.has(d.h2)?'♥':'♡';$('hc').textContent=saved.size?' ('+saved.size+')':'';looking();if(onlySaved)results();return}
  if(d.u){if(d.jump)setTimeout(()=>go(1),120);ovr=d.u==='face'?null:d.u==='wrist'?vein:d.u;usrc=d.u;save();celebrated=celebrated&&shown!==-1;colours(true);return}
  if(d.c){col=d.c==='any'?null:[d.c,HEX[d.c.toLowerCase()]||'#ccc'];colSet=true;colours();if(!und()){style();looking();search()}return}
- if(d.gn){if(gen!==d.gn){gen=d.gn;shape=null;sty=null;size=gen==='men'?'M':'10'}}else if(d.s){shape=shape===d.s?null:d.s}else if(d.h)hgt=d.h;else if(d.z)size=size===d.z?'':d.z;else if(d.r||d.i){sty=d.r||d.i;styleChosen();setTimeout(()=>go(3),350)}
+ if(d.gn){if(gen!==d.gn){gen=d.gn;shape=null;sty=null;size=gen==='men'?'M':'10'}}else if(d.s){shape=shape===d.s?null:d.s}else if(d.h)hgt=d.h;else if(d.z)size=size===d.z?'':d.z;else if(d.r||d.i){sty=d.r||d.i;styleChosen();toast(`Nice pick! Finding ${(col?col[0].toLowerCase()+' ':'')+sty} deals…`);setTimeout(()=>go(3),350)}
  else if(d.k)cty=d.k;else if(d.f==='nd')nd=!nd;else if(d.f==='sh')sh=!sh;else if(d.f==='sv')onlySaved=!onlySaved;else if(d.more){shown+=8;results();return}else if(d.t){tab=d.t;onlySaved=false}else return;
  shown=8;
  save();style();looking();draw();search()});
