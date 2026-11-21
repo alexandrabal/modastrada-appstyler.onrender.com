@@ -177,6 +177,15 @@ body{background:var(--bg)}
 .pcard:hover .strip i:nth-child(odd){transform:translateX(-3px)}.pcard:hover .strip i:nth-child(even){transform:translateX(3px)}
 @media (max-width:820px){.strip{grid-template-rows:repeat(5,20px);gap:4px}}
 .pop{grid-template-rows:auto 1fr auto auto}.qleft{margin:0;padding:8px 18px 0;font-size:.78rem;color:var(--mute);border-top:1px solid var(--line)}.qleft+.ask{border-top:0}
+.match{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;background:#fff}
+.match h4{margin:0;font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.match h4 i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.outfits{display:grid;gap:8px}.outfit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.86rem}
+.outfit b{font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);width:100%}
+.piece{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:5px 10px;cursor:pointer;font-size:.84rem}
+.piece:hover{border-color:var(--ink)}.piece i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:.84rem;color:var(--mute)}
+.m .chip{text-align:left}
 </style>
 </head>
 <body>
@@ -217,6 +226,9 @@ body{background:var(--bg)}
    <div class="dots" id="pal"></div>
    <h3>Also works on you</h3>
    <div class="dots small" id="palx"></div>
+   <h3>Wardrobe basics</h3>
+   <div class="dots small" id="basics"></div>
+   <div class="match" id="match"></div>
    <h3>Wear these away from your face</h3><p class="hint" style="margin-top:-6px">Still fine for trousers, skirts, shoes and bags.</p>
    <div class="dots avoid" id="avd"></div>
    <details><summary>Not sure? Try the wrist vein check</summary>
@@ -249,6 +261,7 @@ body{background:var(--bg)}
 <section class="sec" id="s3"><div class="wrap">
  <div class="sec-head"><span>03</span><h2>Best deals</h2></div>
  <div class="shopbar"><div class="look" id="look"></div><div class="tabs" id="tabs"></div></div>
+ <div class="pairs" id="match2"></div>
  <details class="filters"><summary><b style="font-weight:600">Filters</b><span id="fsum"></span></summary>
   <div class="fbody"><div class="chips" id="fcol"></div><div class="chips" id="cty"></div>
   <label class="hint" for="bud">Max price <b id="bv"></b></label><input type="range" id="bud" min="10" max="300" value="120">
@@ -286,6 +299,21 @@ neutral:{n:'Neutral',c:[['Navy','#34476b'],['Grey','#8f8f8f'],['Beige','#cbb89a'
 P.warm.x=[['Beige','#cbb89a'],['Off-white','#efe9df'],['Burgundy','#7a2b3b'],['Green','#3f5f3a'],['Navy','#34476b'],['Red','#b23a2a'],['Sage','#8fa58a']];
 P.cool.x=[['Burgundy','#6e1f33'],['Lilac','#b6a6d8'],['Teal','#2c7a86'],['Off-white','#efe9df'],['Sage','#8fa58a'],['Charcoal grey','#4a4f57']].map(c=>c[0]==='Charcoal grey'?['Grey','#4a4f57']:c).filter(c=>c[0]!=='Grey');
 P.neutral.x=[['Black','#1a1a1a'],['White','#f7f9fc'],['Olive','#6b7a3a'],['Camel','#b88a5a'],['Green','#1c7a5a'],['Red','#b0203a'],['Lilac','#b6a6d8'],['Brown','#6b4430']];
+const PAIR={olive:['cream','camel','white','navy','rust','beige'],camel:['navy','white','black','cream','burgundy','olive'],rust:['cream','olive','navy','light blue','camel','teal'],mustard:['navy','grey','cream','brown','teal','olive'],brown:['cream','light blue','sage','camel','white','teal'],cream:['camel','olive','brown','navy','rust','burgundy'],khaki:['white','navy','brown','coral','light blue','black'],coral:['navy','white','light blue','beige','khaki','teal'],orange:['navy','white','light blue','brown','cream','teal'],teal:['cream','mustard','rust','coral','camel','grey'],navy:['white','camel','beige','light blue','red','pink'],black:['white','camel','red','grey','pink','beige'],white:['navy','black','light blue','camel','red','green'],grey:['navy','pink','white','burgundy','lilac','black'],blue:['white','beige','grey','orange','navy','camel'],'light blue':['navy','white','beige','brown','khaki','grey'],green:['white','navy','beige','camel','pink','black'],purple:['grey','white','black','lilac','navy','beige'],pink:['navy','grey','white','burgundy','green','beige'],red:['navy','white','black','camel','grey','beige'],burgundy:['camel','grey','navy','pink','cream','olive'],beige:['navy','white','brown','black','olive','light blue'],'off-white':['camel','navy','olive','brown','sage','burgundy'],sage:['cream','white','beige','navy','brown','pink'],lilac:['grey','white','navy','sage','purple','beige']};
+const BASICS=['Navy','White','Off-white','Grey','Beige','Light blue','Black','Brown'];
+const OUT={women:{top:['t-shirt','shirt','jumper'],bottom:['wide-leg trousers','straight-leg jeans','midi skirt'],layer:['blazer','trench coat','cardigan']},men:{top:['t-shirt','oxford shirt','jumper'],bottom:['chinos','straight-leg jeans','tailored trousers'],layer:['overshirt','wool coat','bomber jacket']}};
+const nm=k=>k[0].toUpperCase()+k.slice(1),dot=k=>`<i style="background:${HEX[k]||'#ccc'}"></i>`;
+function renderMatch(){
+ const u=und(),av=u?P[u].a.map(c=>c[0]):[];
+ $('basics').innerHTML=BASICS.filter(b=>!av.includes(b)).map(b=>`<button type="button" class="sw" data-c="${b}" aria-pressed="${!!col&&col[0]===b}"><i style="background:${HEX[b.toLowerCase()]}"></i>${b}</button>`).join('');
+ if(!col){$('match').hidden=true;$('match2').innerHTML='';return}
+ const k=col[0].toLowerCase(),pr=PAIR[k]||[],O=OUT[gen],a=k.match(/^[aeiou]/)?'an':'a';
+ const piece=(c,it)=>`<button type="button" class="piece" data-shop="${nm(c)}|${it}">${dot(c)}${nm(c)} ${it}</button>`;
+ const outfits=[['Everyday',0],['Smart',1],['Weekend',2]].map(([t,n])=>`<div class="outfit"><b>${t}</b>${piece(k,O.top[n])}<span>+</span>${piece(pr[n*2%pr.length]||'navy',O.bottom[n])}<span>+</span>${piece(pr[(n*2+1)%pr.length]||'camel',O.layer[n])}</div>`).join('');
+ $('match').hidden=false;
+ $('match').innerHTML=`<h4>${dot(k)}What goes with ${k}?</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="hint">Tap a piece to shop it.</p>`;
+ $('match2').innerHTML=`<span>Pairs well with ${k}:</span>`+pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('');
+}
 const SHW={
 hourglass:{n:'Hourglass',r:[['wrap dress','Follows your defined waist'],['flared trousers','Show off the waist and balance the hips'],['blazer','Tailoring echoes your proportions'],['pencil skirt','Follows your curves with a clean line'],['wrap top','Defines the waist']]},
 pear:{n:'Pear',r:[['a-line skirt','Skims the hips without clinging'],['wide-leg trousers','Balance the hips with fuller volume'],['blazer','Builds the shoulder line'],['flared jeans','Balance the hips with a slight flare'],['peplum top','Adds interest up top']]},
@@ -406,7 +434,7 @@ function looking(){
  $('cty').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');
  {const u=und(),first=u?[...P[u].c,...P[u].x].map(c=>c[0]):[],all=[...new Set([...first,...Object.keys(HEX).map(k=>k[0].toUpperCase()+k.slice(1))])];
  $('fcol').innerHTML=`<button type="button" class="chip" data-c="any" aria-pressed="${!col}">Any colour</button>`+all.map(n=>`<button type="button" class="chip cchip" data-c="${n}" aria-pressed="${!!col&&col[0]===n}"><i style="background:${HEX[n.toLowerCase()]}"></i>${n}</button>`).join('')}
- previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
+ renderMatch();previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
  $('flt').innerHTML=`<button type="button" class="chip" data-f="nd" aria-pressed="${nd}">Next-day only</button><button type="button" class="chip" data-f="sh" aria-pressed="${sh}">Include second-hand</button><button type="button" class="chip" data-f="sv" aria-pressed="${onlySaved}">♥ Saved${saved.size?' ('+saved.size+')':''}</button>`;
 }
 const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
@@ -439,6 +467,7 @@ function results(){
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go]');if(!t)return;const d=t.dataset;
  if(d.go){e.preventDefault();go(+d.go);return}
+ if(d.shop){const[cn,it]=d.shop.split('|');col=[cn,HEX[cn.toLowerCase()]];colSet=true;sty=it;onlySaved=false;shown=8;save();colours();style();looking();search();go(3);return}
  if(d.hq){openChat();ask(d.hq);return}
  if(d.h2){saved.has(d.h2)?saved.delete(d.h2):saved.add(d.h2);try{localStorage.setItem('ssh',JSON.stringify([...saved]))}catch{};t.setAttribute('aria-pressed',saved.has(d.h2));t.textContent=saved.has(d.h2)?'♥':'♡';$('hc').textContent=saved.size?' ('+saved.size+')':'';looking();if(onlySaved)results();return}
  if(d.u){if(d.jump)setTimeout(()=>go(1),120);ovr=d.u==='face'?null:d.u==='wrist'?vein:d.u;usrc=d.u;save();celebrated=celebrated&&shown!==-1;colours(true);return}
@@ -459,10 +488,21 @@ $('openb').onclick=openChat;$('nt').onclick=openChat;
 const closeChat=()=>{$('pop').hidden=true;$('fab').hidden=false;$('nudge').hidden=true;tts?.stop();if(listening)dict?.stop().catch(()=>{});$('openb').focus()};
 $('cls').onclick=closeChat;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)closeChat()});
 function greet(){
- const c=col?col[0].toLowerCase():'this colour',s=sty||'outfit';
- addMsg('a',`<p>Hey! ✨ I see you’re looking at ${col||sty?`a <b>${esc(c)} ${esc(s)}</b>`:'some options'}. How can I help?</p><div class="chips" style="margin-top:8px">${[`Does ${c} suit me?`,`What goes with a ${s}?`,'What should I wear in London this week?'].map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
+ const c=col?col[0].toLowerCase():'',st=sty||'',city={uk:'London',es:'Madrid',ro:'Bucharest'}[cty],cur=CUR[cty][0],m=gen==='men';
+ const qs=[c&&st?`Does ${/^[aeiou]/.test(c)?'an':'a'} ${c} ${st} suit me?`:c?`Does ${c} suit me?`:'Which colours suit me best?',
+  st?`What goes with a ${st}?`:`What’s one piece that would update my wardrobe?`,
+  `What should I wear in ${city} this weekend?`,
+  'Pack a carry-on for 4 days in Rome',
+  m?'Wedding guest outfit, smart but not stuffy':'Wedding guest outfit in my colours',
+  'Date night look for a chilly evening',
+  `Build me a capsule wardrobe under ${cur}${cty==='ro'?'900':'150'}`,
+  'Job interview outfit that feels like me',
+  'Which colours should I keep away from my face?'];
+ addMsg('a',`<p>Hey! ✨ ${col||sty?`I see you’re looking at ${st?'a ':''}<b>${esc(((c?c+' ':'')+(st||'')).trim()||'some options')}</b>. `:''}Ask me anything: trips and weather, outfits for an occasion, what suits you, or what to buy.</p><div class="chips" style="margin-top:10px">${qs.map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
 }
-$('log').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
+const FU=['Make it cheaper','What shoes go with it?','Give me an evening version','What if it rains?','Swap in my best colours','Make it more casual','Add one statement piece','What bag goes with it?','Make it work for the office'];let fuN=0;
+function followUps(w){document.querySelectorAll('.fu').forEach(e=>e.remove());const d=document.createElement('div');d.className='chips fu';d.style.marginTop='10px';d.innerHTML=[0,1,2].map(i=>FU[(fuN+i)%FU.length]).map(q=>`<button type="button" class="chip" data-q="${q}">${q}</button>`).join('');fuN+=3;w.append(d)}
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b&&!busy)ask(b.dataset.q)});
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(b=>{const L=b.split('\n'),li=L.filter(l=>/^\s*[-•*] /.test(l));return li.length?L.filter(l=>!/^\s*[-•*] /.test(l)).map(l=>`<p>${l}</p>`).join('')+'<ul>'+li.map(l=>`<li>${l.replace(/^\s*[-•*] /,'')}</li>`).join('')+'</ul>':`<p>${b.replace(/\n/g,'<br>')}</p>`}).join('');
 function addMsg(who,html){const d=document.createElement('div');d.className='m '+who;d.innerHTML=html;$('log').append(d);$('log').scrollTop=1e9;return d}
 function profile(){return{undertone:und()||'neutral',size,country:cty,notes:[depth&&`skin depth ${depth}`,shape&&`body shape ${SH[shape].n}`,`shops ${gen}'s clothing`,`height ${hgt}`,col&&`currently looking at colour ${col[0]}`,sty&&`currently looking at ${sty}`,!und()&&'undertone not chosen yet, so ask or suggest the photo step'].filter(Boolean).join('; ')}}
@@ -485,7 +525,7 @@ async function ask(text){
  const w=addMsg('a','<span class="typing" aria-label="Thinking"><span></span><span></span><span></span></span>');
  try{const res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:convo.slice(-12),profile:{...profile(),gender:gen}})});
   const r=await res.json();if(r.left!=null)setLeft(r.left,r.limit);if(!res.ok)convo.pop();else convo.push({role:'assistant',content:r.reply});
-  w.innerHTML=md(r.reply)+(r.products||[]).slice(0,4).map(x=>card({...x,colour:x.colour,item:x.title},x.currency)).join('');if(res.ok)speak(r.reply)}
+  w.innerHTML=md(r.reply)+(r.products||[]).slice(0,4).map(x=>card({...x,colour:x.colour,item:x.title},x.currency)).join('');if(res.ok){followUps(w);speak(r.reply)}}
  catch{convo.pop();w.innerHTML='<p>I couldn’t reach the stylist. Check your connection and try again.</p>'}
  busy=false;$('askf').querySelector('.go').disabled=out;$('log').scrollTop=1e9;
 }
