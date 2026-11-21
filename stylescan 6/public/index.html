@@ -206,7 +206,7 @@ body{background:var(--bg)}
  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  .hero .start .btn{flex:1 1 40%}
 }
-.fin{width:100%;font-size:.78rem;color:var(--mute);margin-top:2px}.rule{margin:0;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.86rem}.rule b{font-weight:600;margin-right:6px}
+.cn{font-weight:600;font-size:inherit;text-transform:none;letter-spacing:0;color:inherit;width:auto}.fin{width:100%;font-size:.78rem;color:var(--mute);margin-top:2px}.rule{margin:0;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.86rem}.rule b{font-weight:600;margin-right:6px}
 .locd{position:relative}.locd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8rem;background:var(--bg);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .locd summary::-webkit-details-marker{display:none}.locd[open] summary{border-color:var(--ink)}
 .locp{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.12);z-index:12}
@@ -216,6 +216,11 @@ body{background:var(--bg)}
 .outfit .ofx{display:grid;gap:6px;min-width:0}.outfit .pcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.outfit .ofx b{width:auto}
 .flat{background:#fff;border-radius:10px;padding:4px;aspect-ratio:4/5}.flat svg{width:100%;height:100%;display:block}
 .piece{background:#fff}
+.tiers{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:#fff;margin-bottom:14px;gap:2px}
+.tier{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:.88rem;font-weight:500;color:var(--mute)}
+.tier[aria-pressed="true"]{background:var(--ink);color:var(--ai)}
+.hi{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--ink);border-radius:5px;padding:0 5px;color:var(--ink);font-weight:600;vertical-align:1px}
+.why{margin-top:10px}.why summary{font-size:.84rem;color:var(--mute)}.why p{margin-top:8px}
 </style>
 </head>
 <body>
@@ -266,6 +271,10 @@ body{background:var(--bg)}
    <div class="dots avoid" id="avd"></div>
    <details><summary>Not sure? Try the wrist vein check</summary>
     <p class="hint" style="margin-top:8px">Photograph your inner wrist in daylight. Tap a vein, then the skin right next to it.</p>
+    <details class="why"><summary>Why veins hint at your undertone</summary>
+     <p class="hint">Veins are the same colour on everyone. What changes is the skin you see them through. Skin with a golden or yellow undertone mixes with the blue and makes veins look <b>greenish</b>, so warm. Skin with a pink or rosy undertone keeps them looking <b>blue or purple</b>, so cool. If yours look like a mix of both, or it’s hard to tell, your skin has a balance of the two, which is <b>neutral</b>.</p>
+     <p class="hint">It’s a popular rule of thumb, not a science test: lighting, tan and your camera all shift what you see. Two more quick checks: if gold jewellery flatters you more, lean warm; if silver does, lean cool; if both look good, neutral. And if pure white looks better than cream next to your face, lean cool.</p>
+    </details>
     <label class="up" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b style="font-weight:600">Upload wrist photo</b><small>Tap a vein, then the skin next to it.</small><input type="file" accept="image/*" id="wf"></label>
     <canvas id="wc" hidden style="margin-top:8px"></canvas><p class="hint" id="wr" style="margin-top:6px"></p>
    </details>
@@ -293,11 +302,12 @@ body{background:var(--bg)}
 
 <section class="sec" id="s3"><div class="wrap">
  <div class="sec-head"><span>03</span><h2>Best deals</h2></div>
+ <div class="tiers" id="tiers" role="group" aria-label="Shop type"></div>
  <div class="shopbar"><div class="look" id="look"></div><div class="tabs" id="tabs"></div></div>
  <div class="pairs" id="match2"></div>
  <details class="filters"><summary><b style="font-weight:600">Filters</b><span id="fsum"></span></summary>
   <div class="fbody"><div class="chips" id="fcol"></div><div class="chips" id="cty"></div>
-  <label class="hint" for="bud">Max price <b id="bv"></b></label><input type="range" id="bud" min="10" max="300" value="120">
+  <label class="hint" for="bud">Max price <b id="bv"></b></label><input type="range" id="bud" min="10" max="1000" step="10" value="1000">
   <div class="chips" id="flt"></div></div>
  </details>
  <div class="meta"><p class="hint" id="cnt"></p></div>
@@ -349,10 +359,13 @@ function renderMatch(){
  const kd=sty?kind(sty):null,slot=!kd?'top':kd==='coat'?'layer':kd==='trousers'||kd==='skirt'?'bottom':kd==='dress'?'dress':'top';
  const uu=und(),best=uu?P[uu].c.map(c=>c[0].toLowerCase()):[],QUIET=['black','white','grey','beige','navy','cream','off-white','brown','camel','khaki','light blue','blue'],bold=pr.find(c=>!QUIET.includes(c)&&HEX[c])||best.find(c=>c!==k&&!QUIET.includes(c)&&HEX[c])||'red';
  const metal=uu==='cool'?'silver':uu==='warm'?'gold':'gold or silver',shoe={0:pr.includes('white')?'white trainers':'clean white trainers',1:['navy','black','grey'].some(c=>pr.includes(c))?'dark leather loafers':'tan leather loafers',2:'one bold shoe or bag'};
- const finish=n=>`<span class="fin">Finish: ${metal} jewellery · ${shoe[n]}${n===1?' · a slim belt':''}</span>`;
+ const waist=/hourglass|rectangle/.test(shape||''),petite=hgt==='petite';
+ const finish=n=>`<span class="fin">Finish: ${metal} jewellery · ${petite?'tonal shoes to keep the line long':shoe[n]}${waist||n===1?' · a belt at the waist':''}</span>`;
  const NEUT={layer:['camel','navy','black','beige','grey','olive','brown','cream','khaki'],bottom:['light blue','beige','white','black','grey','navy','khaki','cream','brown','blue','olive'],top:['white','off-white','cream','grey','black','navy','light blue','beige']};
  const base={warm:['camel','cream','brown','khaki'],cool:['navy','grey','white','black'],neutral:['beige','navy','grey','off-white']}[uu||'neutral'];
- const pick=(slot,used,n)=>{const ok=NEUT[slot],c=[...pr.slice(n),...pr.slice(0,n),...base,...ok].find(x=>ok.includes(x)&&!used.includes(x));return c||ok.find(x=>!used.includes(x))};
+ const LIGHT=['white','off-white','cream','beige','light blue','sage','lilac','pink'],DARK=['navy','black','brown','grey','olive','burgundy','khaki'],sh2=shape||'',lowHeavy=/pear|triangle/.test(sh2),topHeavy=/inverted|apple|oval/.test(sh2);
+ const pref=slot=>(lowHeavy&&slot==='bottom')||(topHeavy&&slot==='top')?DARK:(lowHeavy&&slot==='top')||(topHeavy&&slot==='bottom')?LIGHT:[];
+ const pick=(slot,used,n)=>{const ok=NEUT[slot],c=[...pref(slot),...pr.slice(n),...pr.slice(0,n),...base,...ok].find(x=>ok.includes(x)&&!used.includes(x));return c||ok.find(x=>!used.includes(x))};
  const outfits=[['Classic',0],['Smart',1],['Bold twist',2]].map(([t,n])=>{const used=[k],c={};
   const order=slot==='dress'?['layer']:['top','bottom','layer'].filter(x=>x!==slot);
   order.forEach(x=>{c[x]=pick(x,used,n);used.push(c[x])});
@@ -360,8 +373,9 @@ function renderMatch(){
   const it={top:O.top[n],bottom:O.bottom[n],layer:O.layer[n]};
   const parts=slot==='dress'?[piece(k,sty),piece(c.layer,O.layer[n])]:['top','bottom','layer'].map(x=>x===slot?piece(k,sty||it[x]):piece(c[x],it[x]));
   const look=slot==='dress'?{dress:[k,sty],layer:[c.layer,O.layer[n]]}:{top:slot==='top'?[k,sty||it.top]:[c.top,it.top],bottom:slot==='bottom'?[k,sty||it.bottom]:[c.bottom,it.bottom],layer:slot==='layer'?[k,sty||it.layer]:[c.layer,it.layer]};
-  return`<div class="outfit"><div class="flat" aria-hidden="true">${flatlay(look)}</div><div class="ofx"><b>${t}</b><div class="pcs">${parts.join('<span>+</span>')}</div>${finish(n)}</div></div>`}).join('');
- const RULES=['Keep the base simple and well cut, then let one accessory do the talking.','Choose one signature piece in your best colour and wear it often. That becomes your look.','Mix one classic outfit with one bolder twist each week, so your style grows.','Fewer, better pieces: good fabric in a shade that suits you beats any trend.','Make it yours: a rolled sleeve, a tucked hem or a scarf turns basics into your style.','Wear it like you mean it. Confidence finishes every outfit.'],rule=RULES[(k.length+(sty||'').length)%RULES.length];
+  const cols=slot==='dress'?[k,c.layer]:[k,...['top','bottom','layer'].filter(x=>x!==slot).map(x=>c[x])];if(n===2&&cols.includes(bold)&&cols.length===3){const o=cols.filter(x=>x!==k&&x!==bold)[0];cols.splice(0,3,k,o,bold)}const three=`<span class="fin">3-colour rule: <b class="cn">${cols[0]}</b> leads${cols[1]?`, ${cols[1]} supports`:''}${cols[2]?`, ${cols[2]} accents`:''}${slot!=='dress'?' · tuck the top or go high-waisted for a ⅓ : ⅔ split':''}</span>`;
+  return`<div class="outfit"><div class="flat" aria-hidden="true">${flatlay(look)}</div><div class="ofx"><b>${t}</b><div class="pcs">${parts.join('<span>+</span>')}</div>${three}${finish(n)}</div></div>`}).join('');
+ const RULES=['Stick to three colours: one to lead, one to support, one accent.','Rule of thirds: tuck, crop or go high-waisted so the outfit splits about one third to two thirds.','Light colours draw the eye, dark ones quieten an area. Put the light shade where you want attention.','Define the waist with a belt or tailoring to balance shoulders and hips.','Vertical lines lengthen, horizontal lines widen. Use seams, stripes and hems on purpose.','Keep the base simple and well cut, then let one accessory do the talking.','Choose one signature piece in your best colour and wear it often. That becomes your look.','Mix one classic outfit with one bolder twist each week, so your style grows.','Fewer, better pieces: good fabric in a shade that suits you beats any trend.','Make it yours: a rolled sleeve, a tucked hem or a scarf turns basics into your style.','Wear it like you mean it. Confidence finishes every outfit.'],rule=RULES[(k.length+(sty||'').length)%RULES.length];
  $('match').hidden=false;
  $('match').innerHTML=`<h4>${dot(k)}${sty?`How to wear your ${k} ${sty}`:`What goes with ${k}?`}</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="rule"><b>Style rule</b> ${rule}</p><p class="hint">Tap a piece to shop it.</p>`;
  $('match2').innerHTML=`<span>Pairs well with ${k}:</span>`+pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('');
@@ -426,7 +440,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
  (function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++t<110)requestAnimationFrame(f);else c.hidden=true})()}
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-let colSet=false,usrc=null,onlySaved=false,img=null,sel=null,cheekU=null,vein=null,ovr=null,depth=null,col=null,shape=null,hgt='average',sty=null,size='10',cty='uk',nd=false,sh=true,tab='best',data=null,timer;
+let tier='all',colSet=false,usrc=null,onlySaved=false,img=null,sel=null,cheekU=null,vein=null,ovr=null,depth=null,col=null,shape=null,hgt='average',sty=null,size='10',cty='uk',nd=false,sh=true,tab='best',data=null,timer;
 const und=()=>ovr||cheekU;let city='';
 try{const s=JSON.parse(localStorage.getItem('ss')||'{}');({ovr=null,shape=null,hgt='average',size='10',cty='uk',gen='women',city=''}=s)}catch{}
 if(shape&&!SH[shape])shape=null;if(gen==='men'&&/^\d/.test(size))size='M';
@@ -483,23 +497,23 @@ function style(){
 }
 
 /* ---------- Step 3: compare (no AI, no tokens) ---------- */
-const maxP=()=>Math.round($('bud').value*CUR[cty][1]);
+const maxP=()=>+$('bud').value>=1000?0:Math.round($('bud').value*CUR[cty][1]);
 function looking(){
  $('look').innerHTML=`${garm(sty,col&&col[1])}<div><span class="hint">You’re shopping for · ${gen==='men'?'Men':'Women'}</span><b>${esc(col?col[0]:'Any colour')} ${esc(sty||'clothes')}</b><span class="hint">${size?'Size '+size+' · ':''}<a href="#" data-go="2" style="color:var(--accent)">change</a></span></div>`;
  $('cty').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');
  {const u=und(),first=u?[...P[u].c,...P[u].x].map(c=>c[0]):[],all=[...new Set([...first,...Object.keys(HEX).map(k=>k[0].toUpperCase()+k.slice(1))])];
  $('fcol').innerHTML=`<button type="button" class="chip" data-c="any" aria-pressed="${!col}">Any colour</button>`+all.map(n=>`<button type="button" class="chip cchip" data-c="${n}" aria-pressed="${!!col&&col[0]===n}"><i style="background:${HEX[n.toLowerCase()]}"></i>${n}</button>`).join('')}
  renderMatch();$('loct').textContent=(city?city+', ':'')+({uk:'UK',es:'Spain',ro:'Romania'}[cty]);$('locc').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');if(document.activeElement!==$('city'))$('city').value=city;
- previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
+ previews();$('bv').textContent=maxP()?CUR[cty][0]+maxP():'Any price';$('tiers').innerHTML=[['all','All shops'],['aff','Affordable'],['high','High-end']].map(([k,l])=>`<button type="button" class="tier" data-tier="${k}" aria-pressed="${k===tier}">${l}</button>`).join('');$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],(maxP()?'under '+CUR[cty][0]+maxP():'any price'),tier!=='all'&&(tier==='high'?'high-end':'affordable'),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
  $('flt').innerHTML=`<button type="button" class="chip" data-f="nd" aria-pressed="${nd}">Next-day only</button><button type="button" class="chip" data-f="sh" aria-pressed="${sh}">Include second-hand</button><button type="button" class="chip" data-f="sv" aria-pressed="${onlySaved}">♥ Saved${saved.size?' ('+saved.size+')':''}</button>`;
 }
 const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
 let DB=null,ITEMSET=new Set(),shown=8;
-const CURS={uk:'£',es:'€',ro:'lei '};
+const CURS={uk:'£',es:'€',ro:'lei '},HIGH=new Set(['Selfridges','Farfetch','Net-a-Porter','Reiss','Harrods','Mr Porter','Mytheresa']),isHigh=m=>HIGH.has(m);
 function query(p){
  const words=(p.q||'').toLowerCase().split(/\s+/).filter(Boolean),syn=p.colour?[p.colour.toLowerCase()]:null,g=(p.gen||gen)==='men'?'m':'w';
  const q=words.join(' '),exact=ITEMSET.has(q);
- const rows=DB.filter(r=>r.country===p.country&&r.g===g&&(exact?r.item===q:words.every(w=>r.tok.includes(w)))&&(!syn||syn.some(c=>r.colour===c))&&(!p.max||r.price<=p.max)&&(!p.nextday||r.next_day)&&(p.secondhand!==false||!r.second_hand));
+ const rows=DB.filter(r=>r.country===p.country&&r.g===g&&(exact?r.item===q:words.every(w=>r.tok.includes(w)))&&(!syn||syn.some(c=>r.colour===c))&&(!p.max||r.price<=p.max)&&(!p.tier||p.tier==='all'||(p.tier==='high')===isHigh(r.merchant))&&(!p.nextday||r.next_day)&&(p.secondhand!==false||!r.second_hand));
  const sc=r=>r.price+r.delivery_days*4,S={cheapest:(a,b)=>a.price-b.price,fastest:(a,b)=>a.delivery_days-b.delivery_days||a.price-b.price,best:(a,b)=>sc(a)-sc(b)};
  const top=k=>[...rows].sort(S[k])[0]||null;
  return{currency:CURS[p.country],total:rows.length,best:top('best'),cheapest:top('cheapest'),fastest:top('fastest'),results:[...rows].sort(S[p.sort]||S.best).slice(0,60)};
@@ -507,11 +521,11 @@ function query(p){
 function find(p){const r=query(p),w=(p.q||'').trim().split(/\s+/);return(!r.total&&w.length>1)?{...query({...p,q:w.at(-1)}),broadened:w.at(-1)}:r}
 async function search(){
  try{if(!DB){$('cnt').textContent='Loading products…';const a=await (await fetch('/products.json')).json();DB=a.map(([id,country,merchant,title,colour,price,days,sh,url,g,image,item])=>{item=item||title.toLowerCase();return{id:String(id),country,merchant,title,colour,price,delivery_days:days,next_day:days<=1,second_hand:!!sh,url,g,image,item,tok:item.split(/[\s,]+/)}});ITEMSET=new Set(DB.map(r=>r.item))}
-  data=find({q:sty||'',colour:col?col[0]:'',country:cty,max:maxP(),nextday:nd,secondhand:sh,sort:tab});results()}
+  data=find({q:sty||'',colour:col?col[0]:'',country:cty,max:maxP(),tier,nextday:nd,secondhand:sh,sort:tab});results()}
  catch{$('list').innerHTML='<div class="empty">Products couldn’t load. Refresh the page to try again.</div>'}
 }
 const money=(c,p)=>c+(p%1?p.toFixed(2):p),fmt=p=>money(data.currency,p),dd=d=>d+(d===1?' day':' days');
-const card=(x,cur)=>`<div class="item">${x.image?`<img class="thumb" src="${esc(x.image)}" alt="" loading="lazy">`:`<span class="thumb">${garm(x.item||x.title,HEX[x.colour])}</span>`}<div><h4>${esc(x.title)}</h4><p>${esc(x.merchant)} · ${dd(x.delivery_days)}${x.next_day?' <span class="tag g">Next-day</span>':''}${x.second_hand?' <span class="tag">Second-hand</span>':''}</p></div><div class="price"><button type="button" class="heart" data-h2="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="Save">${saved.has(x.id)?'♥':'♡'}</button><b title="Estimated price">≈${money(cur||data.currency,x.price)}</b><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer sponsored" aria-label="Search ${esc(x.merchant)} for ${esc(x.title)}">Shop</a></div></div>`;
+const card=(x,cur)=>`<div class="item">${x.image?`<img class="thumb" src="${esc(x.image)}" alt="" loading="lazy">`:`<span class="thumb">${garm(x.item||x.title,HEX[x.colour])}</span>`}<div><h4>${esc(x.title)}</h4><p>${esc(x.merchant)}${isHigh(x.merchant)?' <span class="hi">High-end</span>':''} · ${dd(x.delivery_days)}${x.next_day?' <span class="tag g">Next-day</span>':''}${x.second_hand?' <span class="tag">Second-hand</span>':''}</p></div><div class="price"><button type="button" class="heart" data-h2="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="Save">${saved.has(x.id)?'♥':'♡'}</button><b title="Estimated price">≈${money(cur||data.currency,x.price)}</b><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer sponsored" aria-label="Search ${esc(x.merchant)} for ${esc(x.title)}">Shop</a></div></div>`;
 function results(){
  $('tabs').innerHTML=[['best','Best'],['cheapest','Cheapest'],['fastest','Fastest']].map(([k,l])=>{const t=data[k];return`<button type="button" class="tab" data-t="${k}" aria-pressed="${k===tab}">${l}<b>${t?fmt(t.price):'–'}</b><span>${t?esc(t.merchant)+' · '+dd(t.delivery_days):'No results'}</span></button>`}).join('');
  const sv=onlySaved?DB.filter(r=>saved.has(r.id)):null;
@@ -531,7 +545,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go
  if(d.u){if(d.jump)setTimeout(()=>go(1),120);ovr=d.u==='face'?null:d.u==='wrist'?vein:d.u;usrc=d.u;save();celebrated=celebrated&&shown!==-1;colours(true);return}
  if(d.c){col=d.c==='any'?null:[d.c,HEX[d.c.toLowerCase()]||'#ccc'];colSet=true;colours();if(!und()){style();looking();search()}return}
  if(d.gn){if(gen!==d.gn){gen=d.gn;shape=null;sty=null;size=gen==='men'?'M':'10'}}else if(d.s){shape=shape===d.s?null:d.s}else if(d.h)hgt=d.h;else if(d.z)size=size===d.z?'':d.z;else if(d.r||d.i){sty=d.r||d.i;styleChosen();toast(`Nice pick! Finding ${(col?col[0].toLowerCase()+' ':'')+sty} deals…`);setTimeout(()=>go(3),350)}
- else if(d.k)cty=d.k;else if(d.f==='nd')nd=!nd;else if(d.f==='sh')sh=!sh;else if(d.f==='sv')onlySaved=!onlySaved;else if(d.more){shown+=8;results();return}else if(d.t){tab=d.t;onlySaved=false}else return;
+ else if(d.tier){tier=d.tier;toast(tier==='high'?'Showing high-end shops':tier==='aff'?'Showing affordable shops':'Showing all shops')}else if(d.k)cty=d.k;else if(d.f==='nd')nd=!nd;else if(d.f==='sh')sh=!sh;else if(d.f==='sv')onlySaved=!onlySaved;else if(d.more){shown+=8;results();return}else if(d.t){tab=d.t;onlySaved=false}else return;
  shown=8;
  save();style();looking();draw();search()});
 $('bud').addEventListener('input',()=>{looking();clearTimeout(timer);timer=setTimeout(search,250)});
