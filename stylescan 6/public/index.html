@@ -212,6 +212,10 @@ body{background:var(--bg)}
 .locp{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.12);z-index:12}
 .locp input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 @media (max-width:640px){.me{display:none}.locp{right:-8px}}
+.outfit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--soft)}
+.outfit .ofx{display:grid;gap:6px;min-width:0}.outfit .pcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.outfit .ofx b{width:auto}
+.flat{background:#fff;border-radius:10px;padding:4px;aspect-ratio:4/5}.flat svg{width:100%;height:100%;display:block}
+.piece{background:#fff}
 </style>
 </head>
 <body>
@@ -333,6 +337,8 @@ P.neutral.x=[['Black','#1a1a1a'],['White','#f7f9fc'],['Olive','#6b7a3a'],['Camel
 const PAIR={olive:['cream','camel','white','navy','rust','beige'],camel:['navy','white','black','cream','burgundy','olive'],rust:['cream','olive','navy','light blue','camel','teal'],mustard:['navy','grey','cream','brown','teal','olive'],brown:['cream','light blue','sage','camel','white','teal'],cream:['camel','olive','brown','navy','rust','burgundy'],khaki:['white','navy','brown','coral','light blue','black'],coral:['navy','white','light blue','beige','khaki','teal'],orange:['navy','white','light blue','brown','cream','teal'],teal:['cream','mustard','rust','coral','camel','grey'],navy:['white','camel','beige','light blue','red','pink'],black:['white','camel','red','grey','pink','beige'],white:['navy','black','light blue','camel','red','green'],grey:['navy','pink','white','burgundy','lilac','black'],blue:['white','beige','grey','orange','navy','camel'],'light blue':['navy','white','beige','brown','khaki','grey'],green:['white','navy','beige','camel','pink','black'],purple:['grey','white','black','lilac','navy','beige'],pink:['navy','grey','white','burgundy','green','beige'],red:['navy','white','black','camel','grey','beige'],burgundy:['camel','grey','navy','pink','cream','olive'],beige:['navy','white','brown','black','olive','light blue'],'off-white':['camel','navy','olive','brown','sage','burgundy'],sage:['cream','white','beige','navy','brown','pink'],lilac:['grey','white','navy','sage','purple','beige']};
 const BASICS=['Navy','White','Off-white','Grey','Beige','Light blue','Black','Brown'];
 const OUT={women:{top:['t-shirt','shirt','jumper'],bottom:['wide-leg trousers','straight-leg jeans','midi skirt'],layer:['blazer','trench coat','cardigan']},men:{top:['t-shirt','oxford shirt','jumper'],bottom:['chinos','straight-leg jeans','tailored trousers'],layer:['overshirt','wool coat','bomber jacket']}};
+const flatlay=L=>{const g=(c,it,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="${SHAPES[kind(it)]}" fill="${HEX[c]||'#ccc'}" stroke="rgba(0,0,0,.22)" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+ return`<svg viewBox="0 0 120 150">${L.dress?g(L.layer[0],L.layer[1],2,6,.78)+g(L.dress[0],L.dress[1],30,14,.95):g(L.layer[0],L.layer[1],0,2,.74)+g(L.bottom[0],L.bottom[1],34,66,.82)+g(L.top[0],L.top[1],44,10,.7)}</svg>`};
 const nm=k=>k[0].toUpperCase()+k.slice(1),dot=k=>`<i style="background:${HEX[k]||'#ccc'}"></i>`;
 function renderMatch(){
  const u=und(),av=u?P[u].a.map(c=>c[0]):[];
@@ -341,14 +347,20 @@ function renderMatch(){
  const k=col[0].toLowerCase(),pr=PAIR[k]||[],O=OUT[gen],a=k.match(/^[aeiou]/)?'an':'a';
  const piece=(c,it)=>`<button type="button" class="piece" data-shop="${nm(c)}|${it}">${dot(c)}${nm(c)} ${it}</button>`;
  const kd=sty?kind(sty):null,slot=!kd?'top':kd==='coat'?'layer':kd==='trousers'||kd==='skirt'?'bottom':kd==='dress'?'dress':'top';
- const uu=und(),best=uu?P[uu].c.map(c=>c[0].toLowerCase()):[],bold=best.find(c=>c!==k&&!pr.includes(c)&&HEX[c])||pr[0]||'red';
+ const uu=und(),best=uu?P[uu].c.map(c=>c[0].toLowerCase()):[],QUIET=['black','white','grey','beige','navy','cream','off-white','brown','camel','khaki','light blue','blue'],bold=pr.find(c=>!QUIET.includes(c)&&HEX[c])||best.find(c=>c!==k&&!QUIET.includes(c)&&HEX[c])||'red';
  const metal=uu==='cool'?'silver':uu==='warm'?'gold':'gold or silver',shoe={0:pr.includes('white')?'white trainers':'clean white trainers',1:['navy','black','grey'].some(c=>pr.includes(c))?'dark leather loafers':'tan leather loafers',2:'one bold shoe or bag'};
  const finish=n=>`<span class="fin">Finish: ${metal} jewellery · ${shoe[n]}${n===1?' · a slim belt':''}</span>`;
- const outfits=[['Classic',0],['Smart',1],['Bold twist',2]].map(([t,n])=>{const c1=n===2?bold:(pr[n*2%pr.length]||'navy'),c2=pr[(n*2+1)%pr.length]||'camel';let parts;
-  if(slot==='dress')parts=[piece(k,sty),piece(c1,O.layer[n])];
-  else{const mine=sty||O[slot][n],other=['top','bottom','layer'].filter(x=>x!==slot);parts=[piece(k,slot==='top'?mine:O.top[n]),'',''];
-   parts={top:slot==='top'?piece(k,mine):piece(c1,O.top[n]),bottom:slot==='bottom'?piece(k,mine):piece(slot==='top'?c1:c2,O.bottom[n]),layer:slot==='layer'?piece(k,mine):piece(c2,O.layer[n])};parts=[parts.top,parts.bottom,parts.layer]}
-  return`<div class="outfit"><b>${t}</b>${parts.join('<span>+</span>')}${finish(n)}</div>`}).join('');
+ const NEUT={layer:['camel','navy','black','beige','grey','olive','brown','cream','khaki'],bottom:['light blue','beige','white','black','grey','navy','khaki','cream','brown','blue','olive'],top:['white','off-white','cream','grey','black','navy','light blue','beige']};
+ const base={warm:['camel','cream','brown','khaki'],cool:['navy','grey','white','black'],neutral:['beige','navy','grey','off-white']}[uu||'neutral'];
+ const pick=(slot,used,n)=>{const ok=NEUT[slot],c=[...pr.slice(n),...pr.slice(0,n),...base,...ok].find(x=>ok.includes(x)&&!used.includes(x));return c||ok.find(x=>!used.includes(x))};
+ const outfits=[['Classic',0],['Smart',1],['Bold twist',2]].map(([t,n])=>{const used=[k],c={};
+  const order=slot==='dress'?['layer']:['top','bottom','layer'].filter(x=>x!==slot);
+  order.forEach(x=>{c[x]=pick(x,used,n);used.push(c[x])});
+  if(n===2){const tgt=slot==='top'?'bottom':'top';if(slot!=='dress'&&bold&&bold!==k)c[tgt]=bold}
+  const it={top:O.top[n],bottom:O.bottom[n],layer:O.layer[n]};
+  const parts=slot==='dress'?[piece(k,sty),piece(c.layer,O.layer[n])]:['top','bottom','layer'].map(x=>x===slot?piece(k,sty||it[x]):piece(c[x],it[x]));
+  const look=slot==='dress'?{dress:[k,sty],layer:[c.layer,O.layer[n]]}:{top:slot==='top'?[k,sty||it.top]:[c.top,it.top],bottom:slot==='bottom'?[k,sty||it.bottom]:[c.bottom,it.bottom],layer:slot==='layer'?[k,sty||it.layer]:[c.layer,it.layer]};
+  return`<div class="outfit"><div class="flat" aria-hidden="true">${flatlay(look)}</div><div class="ofx"><b>${t}</b><div class="pcs">${parts.join('<span>+</span>')}</div>${finish(n)}</div></div>`}).join('');
  const RULES=['Keep the base simple and well cut, then let one accessory do the talking.','Choose one signature piece in your best colour and wear it often. That becomes your look.','Mix one classic outfit with one bolder twist each week, so your style grows.','Fewer, better pieces: good fabric in a shade that suits you beats any trend.','Make it yours: a rolled sleeve, a tucked hem or a scarf turns basics into your style.','Wear it like you mean it. Confidence finishes every outfit.'],rule=RULES[(k.length+(sty||'').length)%RULES.length];
  $('match').hidden=false;
  $('match').innerHTML=`<h4>${dot(k)}${sty?`How to wear your ${k} ${sty}`:`What goes with ${k}?`}</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="rule"><b>Style rule</b> ${rule}</p><p class="hint">Tap a piece to shop it.</p>`;
