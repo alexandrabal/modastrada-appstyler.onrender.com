@@ -163,6 +163,13 @@ body{background:var(--bg)}
 .rec canvas{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:6px;background:var(--soft);cursor:pointer}
 .look canvas{width:56px;height:56px;border-radius:12px;flex:none;object-fit:cover;cursor:default}
 .tryhint{font-size:.8rem;color:var(--mute);margin:0}
+.wx{margin-top:14px!important;font-size:.85rem}
+.qchips{justify-content:center;max-width:760px;margin:12px auto 0}
+.qchip{background:#fff;font-size:.84rem;text-align:left}.qchip span{margin-right:2px}
+.qchip:hover{border-color:var(--ink);transform:translateY(-1px)}
+@media (max-width:640px){.qchips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.qchip{flex:none}}
+.dots.small{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.dots.small .sw i{width:36px;height:36px}
+.cchip{display:inline-flex;align-items:center;gap:6px}.cchip i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
@@ -179,6 +186,8 @@ body{background:var(--bg)}
  <h1>Wear the colours that work for you.</h1>
  <p>Find your palette, pick a style for your shape, and compare prices across the shops you already use.</p>
  <form class="ask-hero" id="herof"><input id="heroq" placeholder="Ask your stylist… e.g. what should I pack for Lisbon?" autocomplete="off" aria-label="Ask your stylist"><button class="round" type="submit" aria-label="Ask"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+ <p class="hint wx">Tell it where and when. It plans outfits around the weather and your colours.</p>
+ <div class="chips qchips"><button type="button" class="chip qchip" data-hq="Beach weekend in Barcelona, what do I pack?"><span aria-hidden="true">☀️</span> Beach weekend in Barcelona, what do I pack?</button><button type="button" class="chip qchip" data-hq="Rainy Monday in London, what do I wear to work?"><span aria-hidden="true">🌧️</span> Rainy Monday in London, what do I wear to work?</button><button type="button" class="chip qchip" data-hq="Christmas market in Vienna, how do I stay warm and cute?"><span aria-hidden="true">❄️</span> Christmas market in Vienna, how do I stay warm and cute?</button><button type="button" class="chip qchip" data-hq="First date in Paris tonight, what if it gets chilly?"><span aria-hidden="true">🌤️</span> First date in Paris tonight, what if it gets chilly?</button><button type="button" class="chip qchip" data-hq="Ski trip to the Alps in January, what do I need?"><span aria-hidden="true">🎿</span> Ski trip to the Alps in January, what do I need?</button><button type="button" class="chip qchip" data-hq="Spring wedding in Lisbon, what should I wear?"><span aria-hidden="true">🌸</span> Spring wedding in Lisbon, what should I wear?</button></div>
  <div class="start"><button type="button" class="btn" data-go="1">Find my colours</button><button type="button" class="btn ghost" data-go="3">Browse deals</button></div>
  <p class="hint small-note">Or tap the palette that looks most like you</p>
  <div class="fan" aria-label="Pick a palette"><button type="button" class="pcard" data-u="warm" data-jump="1" style="--r:-6deg"><span class="strip"><i style="background:#6b7a3a"></i><i style="background:#b88a5a"></i><i style="background:#a3472a"></i><i style="background:#d19a2a"></i><i style="background:#e2725b"></i></span><b>Golden Hour</b><small>Warm undertone</small></button><button type="button" class="pcard" data-u="neutral" data-jump="1" style="--r:0deg"><span class="strip"><i style="background:#34476b"></i><i style="background:#cbb89a"></i><i style="background:#8fa58a"></i><i style="background:#7a2b3b"></i><i style="background:#c58a8a"></i></span><b>Soft Bloom</b><small>Neutral undertone</small></button><button type="button" class="pcard" data-u="cool" data-jump="1" style="--r:6deg"><span class="strip"><i style="background:#1f2f55"></i><i style="background:#2f56c7"></i><i style="background:#1c7a5a"></i><i style="background:#6a2f63"></i><i style="background:#b0203a"></i></span><b>Winter Frost</b><small>Cool undertone</small></button></div>
@@ -199,7 +208,9 @@ body{background:var(--bg)}
    <div class="vibe" id="vibe"><span class="tone" id="tone"></span><small>Your colour vibe</small><b id="vn"></b><span id="tt"></span><span id="td"></span></div>
    <h3>Your best colours</h3>
    <div class="dots" id="pal"></div>
-   <h3>Skip these near your face</h3>
+   <h3>Also works on you</h3>
+   <div class="dots small" id="palx"></div>
+   <h3>Wear these away from your face</h3><p class="hint" style="margin-top:-6px">Still fine for trousers, skirts, shoes and bags.</p>
    <div class="dots avoid" id="avd"></div>
    <details><summary>Not sure? Try the wrist vein check</summary>
     <p class="hint" style="margin-top:8px">Photograph your inner wrist in daylight. Tap a vein, then the skin right next to it.</p>
@@ -232,7 +243,7 @@ body{background:var(--bg)}
  <div class="sec-head"><span>03</span><h2>Best deals</h2></div>
  <div class="shopbar"><div class="look" id="look"></div><div class="tabs" id="tabs"></div></div>
  <details class="filters"><summary><b style="font-weight:600">Filters</b><span id="fsum"></span></summary>
-  <div class="fbody"><div class="chips" id="cty"></div>
+  <div class="fbody"><div class="chips" id="fcol"></div><div class="chips" id="cty"></div>
   <label class="hint" for="bud">Max price <b id="bv"></b></label><input type="range" id="bud" min="10" max="300" value="120">
   <div class="chips" id="flt"></div></div>
  </details>
@@ -264,6 +275,9 @@ const P={
 warm:{n:'Warm',c:[['Olive','#6b7a3a'],['Camel','#b88a5a'],['Rust','#a3472a'],['Mustard','#d19a2a'],['Brown','#6b4430'],['Cream','#f1e6cf'],['Khaki','#a89a6a'],['Coral','#e2725b'],['Orange','#d9731f'],['Teal','#2f7f7a']],a:[['Black','#111111'],['Grey','#8a9099'],['Lilac','#b6a6d8']]},
 cool:{n:'Cool',c:[['Navy','#1f2f55'],['Black','#111111'],['White','#f7f9fc'],['Grey','#8a9099'],['Blue','#2f56c7'],['Light blue','#a9c8e8'],['Green','#1c7a5a'],['Purple','#6a2f63'],['Pink','#d4729a'],['Red','#b0203a']],a:[['Orange','#d9731f'],['Mustard','#d19a2a'],['Beige','#cbb89a']]},
 neutral:{n:'Neutral',c:[['Navy','#34476b'],['Grey','#8f8f8f'],['Beige','#cbb89a'],['Off-white','#efe9df'],['Sage','#8fa58a'],['Teal','#2c7a86'],['Burgundy','#7a2b3b'],['Pink','#c58a8a'],['Light blue','#9ab6d0'],['Khaki','#8c8a64']],a:[['Neon yellow','#d8e63a'],['Bright orange','#ee5a1c'],['Fuchsia','#c2307f']]}};
+P.warm.x=[['Beige','#cbb89a'],['Off-white','#efe9df'],['Burgundy','#7a2b3b'],['Green','#3f5f3a'],['Navy','#34476b'],['Red','#b23a2a'],['Sage','#8fa58a']];
+P.cool.x=[['Burgundy','#6e1f33'],['Lilac','#b6a6d8'],['Teal','#2c7a86'],['Off-white','#efe9df'],['Sage','#8fa58a'],['Charcoal grey','#4a4f57']].map(c=>c[0]==='Charcoal grey'?['Grey','#4a4f57']:c).filter(c=>c[0]!=='Grey');
+P.neutral.x=[['Black','#1a1a1a'],['White','#f7f9fc'],['Olive','#6b7a3a'],['Camel','#b88a5a'],['Green','#1c7a5a'],['Red','#b0203a'],['Lilac','#b6a6d8'],['Brown','#6b4430']];
 const SHW={
 hourglass:{n:'Hourglass',r:[['wrap dress','Follows your defined waist'],['flared trousers','Show off the waist and balance the hips'],['blazer','Tailoring echoes your proportions'],['pencil skirt','Follows your curves with a clean line'],['wrap top','Defines the waist']]},
 pear:{n:'Pear',r:[['a-line skirt','Skims the hips without clinging'],['wide-leg trousers','Balance the hips with fuller volume'],['blazer','Builds the shoulder line'],['flared jeans','Balance the hips with a slight flare'],['peplum top','Adds interest up top']]},
@@ -321,7 +335,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
  (function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++t<110)requestAnimationFrame(f);else c.hidden=true})()}
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-let usrc=null,onlySaved=false,img=null,sel=null,cheekU=null,vein=null,ovr=null,depth=null,col=null,shape=null,hgt='average',sty=null,size='10',cty='uk',nd=false,sh=true,tab='best',data=null,timer;
+let colSet=false,usrc=null,onlySaved=false,img=null,sel=null,cheekU=null,vein=null,ovr=null,depth=null,col=null,shape=null,hgt='average',sty=null,size='10',cty='uk',nd=false,sh=true,tab='best',data=null,timer;
 const und=()=>ovr||cheekU;
 try{const s=JSON.parse(localStorage.getItem('ss')||'{}');({ovr=null,shape=null,hgt='average',size='10',cty='uk',gen='women'}=s)}catch{}
 if(shape&&!SH[shape])shape=null;if(gen==='men'&&/^\d/.test(size))size='M';
@@ -345,11 +359,12 @@ cv.addEventListener('click',e=>{const[x,y]=pos(cv,e);sel={x,y};col=null;cx.drawI
 function colours(pickFirst){
  const u=und();$('ov').innerHTML=[...(cheekU&&img?[['face','From my photo']]:[]),...(vein?[['wrist','From my wrist']]:[]),['warm','Warm'],['cool','Cool'],['neutral','Neutral']].map(o=>`<button type="button" class="chip" data-u="${o[0]}" aria-pressed="${o[0]==='face'?(!ovr&&!!cheekU):o[0]==='wrist'?usrc==='wrist':usrc!=='wrist'&&ovr===o[0]}">${o[1]}</button>`).join('');
  if(!u){$('out').hidden=true;return}
- $('out').hidden=false;const p=P[u],V=VIBE[u];$('vn').textContent=V[0];$('vibe').style.setProperty('--v1',V[1]);$('vibe').style.setProperty('--v2',V[2]);$('mei').style.background=`conic-gradient(${p.c.slice(0,4).map((c,i)=>c[1]+' '+i*25+'% '+(i+1)*25+'%').join(',')})`;$('met').textContent=V[0];if(!celebrated){celebrated=true;confetti()}if(pickFirst||!col||!p.c.some(c=>c[0]===col[0]))col=p.c[0];
+ $('out').hidden=false;const p=P[u],V=VIBE[u];$('vn').textContent=V[0];$('vibe').style.setProperty('--v1',V[1]);$('vibe').style.setProperty('--v2',V[2]);$('mei').style.background=`conic-gradient(${p.c.slice(0,4).map((c,i)=>c[1]+' '+i*25+'% '+(i+1)*25+'%').join(',')})`;$('met').textContent=V[0];if(!celebrated){celebrated=true;confetti()}if(pickFirst||(!colSet&&!col))col=p.c[0];colSet=true;
  if(!img||!sel)$('tone').style.background='var(--line)';
  $('tt').textContent=(depth&&img?cap(depth)+' skin, ':'')+u+' undertone';
  $('td').textContent=depth==='deep'?'Rich, saturated colours and strong contrast look striking on you.':depth==='light'?'Soft to medium-contrast colours keep the look harmonious.':depth?'You can carry both muted and bold shades.':'';
- $('pal').innerHTML=p.c.map((c,i)=>`<button type="button" class="sw" data-c="${c[0]}" aria-pressed="${c[0]===col[0]}" style="animation-delay:${i*40}ms"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('');
+ $('pal').innerHTML=p.c.map((c,i)=>`<button type="button" class="sw" data-c="${c[0]}" aria-pressed="${!!col&&c[0]===col[0]}" style="animation-delay:${i*40}ms"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('');
+ $('palx').innerHTML=p.x.map(c=>`<button type="button" class="sw" data-c="${c[0]}" aria-pressed="${!!col&&c[0]===col[0]}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('');
  $('avd').innerHTML=p.a.map(c=>`<span class="sw"><i style="background:${c[1]}"></i>${c[0]}</span>`).join('');
  $('sl').hidden=!(img&&sel);draw();style();looking();search();
 }
@@ -381,7 +396,9 @@ const maxP=()=>Math.round($('bud').value*CUR[cty][1]);
 function looking(){
  $('look').innerHTML=`${garm(sty,col&&col[1])}<div><span class="hint">You’re shopping for · ${gen==='men'?'Men':'Women'}</span><b>${esc(col?col[0]:'Any colour')} ${esc(sty||'clothes')}</b><span class="hint">${size?'Size '+size+' · ':''}<a href="#" data-go="2" style="color:var(--accent)">change</a></span></div>`;
  $('cty').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');
- previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
+ {const u=und(),first=u?[...P[u].c,...P[u].x].map(c=>c[0]):[],all=[...new Set([...first,...Object.keys(HEX).map(k=>k[0].toUpperCase()+k.slice(1))])];
+ $('fcol').innerHTML=`<button type="button" class="chip" data-c="any" aria-pressed="${!col}">Any colour</button>`+all.map(n=>`<button type="button" class="chip cchip" data-c="${n}" aria-pressed="${!!col&&col[0]===n}"><i style="background:${HEX[n.toLowerCase()]}"></i>${n}</button>`).join('')}
+ previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
  $('flt').innerHTML=`<button type="button" class="chip" data-f="nd" aria-pressed="${nd}">Next-day only</button><button type="button" class="chip" data-f="sh" aria-pressed="${sh}">Include second-hand</button><button type="button" class="chip" data-f="sv" aria-pressed="${onlySaved}">♥ Saved${saved.size?' ('+saved.size+')':''}</button>`;
 }
 const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
@@ -414,9 +431,10 @@ function results(){
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go]');if(!t)return;const d=t.dataset;
  if(d.go){e.preventDefault();go(+d.go);return}
+ if(d.hq){openChat();ask(d.hq);return}
  if(d.h2){saved.has(d.h2)?saved.delete(d.h2):saved.add(d.h2);try{localStorage.setItem('ssh',JSON.stringify([...saved]))}catch{};t.setAttribute('aria-pressed',saved.has(d.h2));t.textContent=saved.has(d.h2)?'♥':'♡';$('hc').textContent=saved.size?' ('+saved.size+')':'';looking();if(onlySaved)results();return}
  if(d.u){if(d.jump)setTimeout(()=>go(1),120);ovr=d.u==='face'?null:d.u==='wrist'?vein:d.u;usrc=d.u;save();celebrated=celebrated&&shown!==-1;colours(true);return}
- if(d.c){col=P[und()].c.find(c=>c[0]===d.c);colours();return}
+ if(d.c){col=d.c==='any'?null:[d.c,HEX[d.c.toLowerCase()]||'#ccc'];colSet=true;colours();if(!und()){style();looking();search()}return}
  if(d.gn){if(gen!==d.gn){gen=d.gn;shape=null;sty=null;size=gen==='men'?'M':'10'}}else if(d.s){shape=shape===d.s?null:d.s}else if(d.h)hgt=d.h;else if(d.z)size=size===d.z?'':d.z;else if(d.r||d.i){sty=d.r||d.i;styleChosen();setTimeout(()=>go(3),350)}
  else if(d.k)cty=d.k;else if(d.f==='nd')nd=!nd;else if(d.f==='sh')sh=!sh;else if(d.f==='sv')onlySaved=!onlySaved;else if(d.more){shown+=8;results();return}else if(d.t){tab=d.t;onlySaved=false}else return;
  shown=8;
@@ -434,7 +452,7 @@ const closeChat=()=>{$('pop').hidden=true;$('fab').hidden=false;$('nudge').hidde
 $('cls').onclick=closeChat;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)closeChat()});
 function greet(){
  const c=col?col[0].toLowerCase():'this colour',s=sty||'outfit';
- addMsg('a',`<p>Hey! ✨ I see you’re looking at ${col||sty?`a <b>${esc(c)} ${esc(s)}</b>`:'some options'}. How can I help?</p><div class="chips" style="margin-top:8px">${[`Does ${c} suit me?`,`What goes with a ${s}?`,'What should I pack for a trip?'].map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
+ addMsg('a',`<p>Hey! ✨ I see you’re looking at ${col||sty?`a <b>${esc(c)} ${esc(s)}</b>`:'some options'}. How can I help?</p><div class="chips" style="margin-top:8px">${[`Does ${c} suit me?`,`What goes with a ${s}?`,'What should I wear in London this week?'].map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
 }
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(b=>{const L=b.split('\n'),li=L.filter(l=>/^\s*[-•*] /.test(l));return li.length?L.filter(l=>!/^\s*[-•*] /.test(l)).map(l=>`<p>${l}</p>`).join('')+'<ul>'+li.map(l=>`<li>${l.replace(/^\s*[-•*] /,'')}</li>`).join('')+'</ul>':`<p>${b.replace(/\n/g,'<br>')}</p>`}).join('');
@@ -462,6 +480,8 @@ async function ask(text){
  busy=false;$('askf').querySelector('.go').disabled=false;$('log').scrollTop=1e9;
 }
 $('askf').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value)});
+{const ph=['Ask your stylist… e.g. what should I pack for Lisbon?','Rain in Manchester tomorrow, which jacket?','Festival in Madrid in July, what’s cool and cool?','Weekend in Rome, will I need a coat?','Job interview in Bucharest on Monday, what do I wear?'];let k=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const q=$('heroq');if(q&&!q.value&&document.activeElement!==q){k=(k+1)%ph.length;q.placeholder=ph[k]}},3500)}
 $('herof')?.addEventListener('submit',e=>{e.preventDefault();const v=$('heroq').value.trim();$('heroq').value='';openChat();if(v)ask(v)});
 
 /* ---------- voice: speak to it, hear it answer (browser speech) ---------- */
