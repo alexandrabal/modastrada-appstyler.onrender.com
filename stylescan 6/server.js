@@ -67,6 +67,12 @@ http.createServer((req, res) => {
     if (/gzip/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=300' }); return res.end(gz); }
     return send(res, 200, zlib.gunzipSync(gz));
   }
+  if (u.pathname === '/api/forecast') {
+    const q = (u.searchParams.get('q') || '').trim().slice(0, 80);
+    if (!q) return send(res, 400, JSON.stringify({ error: 'missing_place' }));
+    require('./weather').forecast(q).then(r => send(res, r.error ? 404 : 200, JSON.stringify(r))).catch(() => send(res, 502, JSON.stringify({ error: 'forecast_unavailable' })));
+    return;
+  }
   if (u.pathname === '/api/search') return send(res, 200, JSON.stringify(search(Object.fromEntries(u.searchParams))));
   if (u.pathname === '/api/quota') return send(res, 200, JSON.stringify({ left: Math.max(0, CHAT_LIMIT - used(clientIp(req))), limit: CHAT_LIMIT }));
   if (u.pathname === '/api/chat' && req.method === 'POST') {

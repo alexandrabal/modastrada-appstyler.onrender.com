@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f4">
+<link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="StyleScan"><link rel="apple-touch-icon" href="/icon.svg">
+<title>StyleScan</title>
+<meta name="description" content="Find the colours that suit you, pick your style, and compare prices across stores.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: a quiet, light web page. Sticky top bar, centred hero with the stylist box, then three full-width sections (Colours, Style, Shop) and a slide-in stylist panel. One light theme on purpose: colour comes only from swatches and products. */
+:root{--bg:#ffffff;--soft:#f6f5f2;--ink:#111111;--mute:#6e6b66;--line:#e9e7e3;--accent:#111111;--ai:#ffffff;--ok:#2f7a4a;--heart:#d93a5b;
+--disp:"Bricolage Grotesque","Inter",system-ui,sans-serif;--sans:"Inter",system-ui,-apple-system,sans-serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.logo{font-family:var(--disp);font-size:1.6rem;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
+.nav{display:flex;gap:22px;font-size:.9rem}.nav a{text-decoration:none;color:var(--mute)}.nav a:hover{color:var(--ink)}
+.me{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-size:.8rem;background:var(--bg);cursor:pointer}
+.me i{width:22px;height:22px;border-radius:50%;background:var(--soft)}
+@media (max-width:640px){.nav{display:none}.top .wrap{gap:12px}}
+/* hero */
+.hero{padding:72px 0 56px;text-align:center}
+.hero h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.5rem,6vw,4.4rem);line-height:1.02;letter-spacing:-.02em;margin:0 auto;max-width:14ch;text-wrap:balance}
+.hero p{color:var(--mute);margin:16px auto 0;max-width:46ch;font-size:1.05rem}
+.ask-hero{display:flex;gap:8px;max-width:560px;margin:32px auto 0;border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 2px 14px rgba(0,0,0,.05);background:var(--bg)}
+.ask-hero input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:1rem}
+.round{width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:var(--ai);cursor:pointer;display:grid;place-items:center;flex:none}
+.hero .chips{justify-content:center;margin-top:16px}
+.hero .start{margin-top:28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* sections */
+section.sec{border-top:1px solid var(--line);padding:64px 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px}
+.sec-head span{font-size:.8rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.sec-head h2{font-family:var(--disp);font-weight:400;font-size:clamp(1.9rem,4vw,2.6rem);margin:0;letter-spacing:-.01em;line-height:1.1}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr);gap:28px}}
+.stack{display:grid;gap:14px}.stack>*{min-width:0}
+h3{font-size:.72rem;margin:10px 0 0;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:600}
+.hint{color:var(--mute);font-size:.88rem;margin:0}
+.up{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;background:var(--bg)}
+.up:hover{border-color:var(--ink)}.up svg{grid-row:span 2;width:26px;height:26px}.up small{color:var(--mute);font-size:.82rem}.up input{display:none}
+canvas{width:100%;height:auto;border-radius:16px;display:block;cursor:crosshair}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);padding:7px 15px;border-radius:999px;cursor:pointer;font-size:.88rem;transition:border-color .15s}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed="true"]{background:var(--ink);color:var(--ai);border-color:var(--ink)}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:500;cursor:pointer;background:var(--ink);color:var(--ai);text-decoration:none;display:inline-block}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.vibe{position:relative;border-radius:16px;padding:20px;background:var(--soft);display:grid;gap:2px;overflow:hidden}
+.vibe::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--v1,#c2532a),var(--v2,#e9a23b))}
+.vibe small{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.vibe b{font-family:var(--disp);font-weight:400;font-size:2rem;line-height:1.1}.vibe span{font-size:.9rem;color:var(--mute)}.vibe #td:empty{display:none}
+.tone{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:2px solid var(--bg)}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px 8px}
+.sw{border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:6px;font-size:.76rem;padding:0;color:var(--ink)}
+.sw i{width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .15s}
+.sw:hover i{transform:scale(1.06)}.sw[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.avoid .sw{cursor:default;color:var(--mute)}.avoid .sw i{width:32px;height:32px;position:relative;opacity:.8}.avoid .sw i::after{content:"";position:absolute;inset:47% -3px auto;height:1.5px;background:var(--ink);transform:rotate(-45deg)}
+details summary{cursor:pointer;font-size:.88rem;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.rec{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px;cursor:pointer;text-align:left;display:grid;gap:4px;align-content:start;transition:border-color .15s}
+.rec:hover{border-color:var(--ink)}.rec svg{width:100%;height:110px;background:var(--soft);border-radius:12px;margin-bottom:6px}
+.rec b{font-weight:600;font-size:.92rem}.rec span{color:var(--mute);font-size:.8rem}.rec[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+/* shop */
+.shopbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:stretch}
+@media (max-width:820px){.shopbar{grid-template-columns:minmax(0,1fr)}}
+.look{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:10px 14px 10px 10px}
+.look svg{width:56px;height:56px;background:var(--soft);border-radius:12px;flex:none}.look b{display:block;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tab{border:0;background:var(--bg);padding:10px 14px;cursor:pointer;text-align:left;min-width:0}
+.tab+.tab{border-left:1px solid var(--line)}.tab b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;font-weight:600}
+.tab span{font-size:.75rem;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab[aria-pressed="true"]{background:var(--soft);box-shadow:inset 0 -2px 0 var(--ink)}
+.filters{border:1px solid var(--line);border-radius:16px;margin-top:16px}
+.filters summary{list-style:none;padding:12px 16px;display:flex;gap:12px;align-items:baseline}
+.filters summary::-webkit-details-marker{display:none}
+.filters summary span{color:var(--mute);font-size:.84rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.filters summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);align-self:center}
+.filters[open] summary::after{transform:rotate(-135deg)}
+.fbody{display:grid;gap:12px;padding:0 16px 16px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:10px;flex-wrap:wrap}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,45%),1fr));gap:18px 14px}
+.list .item{display:grid;gap:8px;position:relative}
+.list .thumb{aspect-ratio:1;width:100%;height:auto;border-radius:14px;background:var(--soft);display:grid;place-items:center;object-fit:cover;max-width:100%}
+.list .thumb svg{width:50%;height:50%}
+.item h4{margin:0;font-size:.92rem;font-weight:500}.item p{margin:0;font-size:.8rem;color:var(--mute)}
+.price{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.price b{font-variant-numeric:tabular-nums;font-weight:600}
+.price a{background:var(--ink);color:var(--ai);text-decoration:none;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:500}
+.list .heart{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.heart{border:0;background:none;cursor:pointer;font-size:1rem;padding:0;line-height:1;color:var(--mute)}.heart[aria-pressed="true"]{color:var(--heart)}
+.tag{display:none}
+.list>.chip{grid-column:1/-1;justify-self:center}
+.empty{grid-column:1/-1;padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:.82rem}footer .wrap{display:grid;gap:8px}
+/* stylist */
+.fab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:grid;justify-items:end;gap:8px}
+.nudge{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-width:230px;box-shadow:0 8px 24px rgba(0,0,0,.08);font-size:.85rem}
+.nudge button{border:0;background:none;color:var(--mute);cursor:pointer;float:right;margin:-4px -8px 0 6px}
+.open{height:48px;border-radius:999px;border:0;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--ink);color:var(--ai);font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.pop{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-10px 0 40px rgba(0,0,0,.08);display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);padding-top:env(safe-area-inset-top,0px);animation:slide .3s ease}
+@keyframes slide{from{transform:translateX(100%)}}
+@media (max-width:640px){.pop{top:auto;height:88vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;animation-name:rise}@keyframes rise{from{transform:translateY(100%)}}}
+.pop header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.pop header b{font-family:var(--disp);font-weight:400;font-size:1.5rem;display:flex;gap:8px;align-items:center}.pop header b i{display:none}
+.icon{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.78rem}
+.icon[aria-pressed="true"]{background:var(--ink);color:var(--ai);border-color:var(--ink)}
+.log{overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.m{padding:10px 14px;border-radius:16px;max-width:88%;overflow-wrap:anywhere;font-size:.92rem}.m p{margin:0 0 6px}.m p:last-child{margin:0}.m ul{margin:4px 0;padding-left:18px}
+.m.u{align-self:flex-end;background:var(--ink);color:var(--ai)}.m.a{align-self:flex-start;background:var(--soft)}
+.m .chips{margin-top:10px}.m .chip{background:var(--bg)}
+.m .item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;margin-top:10px;background:var(--bg);border-radius:12px;padding:8px;position:relative}
+.m .thumb{width:44px;height:44px;border-radius:8px;background:var(--soft);display:grid;place-items:center;grid-row:span 2;object-fit:cover}.m .thumb svg{width:32px;height:32px}
+.m .price{grid-column:2}.m .heart{position:absolute;top:8px;right:8px}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin-right:4px;animation:blink 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.3}}
+.ask{display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.ask input{flex:1;min-width:0;padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);outline:0}.ask input:focus{border-color:var(--ink)}
+.mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;flex:none;display:grid;place-items:center}
+.mic.on{background:var(--heart);border-color:var(--heart);color:#fff}
+.go{border:0;border-radius:999px;padding:0 18px;background:var(--ink);color:var(--ai);cursor:pointer;font-weight:500}.go:disabled{opacity:.4}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%;border-radius:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* StyleScan identity */
+:root{--bg:#faf8f4;--soft:#f1ede6;--ink:#1d1b18;--mute:#6f6a62;--line:#e6e0d6;--accent:#1d1b18}
+body{background:var(--bg)}
+.top{background:rgba(250,248,244,.92)}
+.logo{font-weight:700;font-size:1.35rem;letter-spacing:-.03em}
+.logo::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px;background:conic-gradient(#c2532a 0 25%,#d19a2a 0 50%,#2f56c7 0 75%,#8fa58a 0)}
+.hero{text-align:left;padding:72px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.hero h1{margin:0;max-width:13ch;font-weight:700;font-size:clamp(2.5rem,5.6vw,4.3rem);line-height:1;letter-spacing:-.035em}
+.hero p{margin:18px 0 0}.hero .start{justify-content:flex-start;margin-top:28px}.small-note{font-size:.84rem;margin-top:14px!important}
+.fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0}
+.pcard{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 10px 14px;cursor:pointer;text-align:left;display:grid;gap:2px;transform:rotate(var(--r));transition:transform .25s,box-shadow .25s;box-shadow:0 8px 24px rgba(40,30,10,.07)}
+.pcard:hover,.pcard:focus-visible{transform:rotate(0) translateY(-6px);box-shadow:0 14px 32px rgba(40,30,10,.12)}
+.strip{display:grid;grid-template-rows:repeat(5,34px);border-radius:8px;overflow:hidden;margin-bottom:10px}.strip i{display:block}
+.pcard b{font-family:var(--disp);font-weight:700;font-size:1rem;letter-spacing:-.01em}.pcard small{color:var(--mute);font-size:.76rem}
+@media (max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.hero{padding:48px 0}.strip{grid-template-rows:repeat(5,22px)}}
+.sec-head h2,.vibe b,.pop header b{font-weight:700;letter-spacing:-.03em}
+.sec-head span{display:inline-grid;place-items:center;min-width:30px;height:24px;border-radius:7px;background:var(--soft);color:var(--ink);font-size:.75rem;font-weight:600}
+.btn,.chip,.go,.icon,.price a,.open,.ask input{border-radius:10px}
+.btn{padding:12px 20px}.chip{padding:7px 13px}
+.vibe,.up,.rec,.look,.tabs,.filters,.list .thumb{border-radius:14px}
+.open{padding:0 16px 0 12px}
+/* centred hero panel */
+.hero{text-align:center;padding:76px 0 64px}.hero .wrap{display:block}
+.hero h1{margin:0 auto;max-width:13ch}.hero p{margin:16px auto 0;max-width:46ch}
+.hero .ask-hero{border-radius:999px;margin-top:32px;background:#fff}.hero .ask-hero .round{border-radius:50%}
+.hero .start{justify-content:center}.small-note{margin-top:36px!important}
+.hero .fan{max-width:520px;margin:14px auto 0}
+/* try-on previews */
+.rec canvas{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:6px;background:var(--soft);cursor:pointer}
+.look canvas{width:56px;height:56px;border-radius:12px;flex:none;object-fit:cover;cursor:default}
+.tryhint{font-size:.8rem;color:var(--mute);margin:0}
+.wx{margin-top:14px!important;font-size:.85rem}
+.qchips{justify-content:center;max-width:760px;margin:12px auto 0}
+.qchip{background:#fff;font-size:.84rem;text-align:left}.qchip span{margin-right:2px}
+.qchip:hover{border-color:var(--ink);transform:translateY(-1px)}
+@media (max-width:640px){.hero .qchips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.qchip{flex:none}}
+.dots.small{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.dots.small .sw i{width:36px;height:36px}
+.cchip{display:inline-flex;align-items:center;gap:6px}.cchip i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+/* palette cards as fabric swatches */
+.pcard{background:var(--tint,#fff);border-color:rgba(0,0,0,.06);padding:12px 12px 14px}
+.strip{display:grid;grid-template-rows:repeat(5,30px);gap:5px;border-radius:0;overflow:visible;margin-bottom:12px}
+.strip i{border-radius:9px;background-image:linear-gradient(170deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(0deg,rgba(0,0,0,.06),rgba(0,0,0,0) 40%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);transition:transform .25s}
+.pcard:hover .strip i:nth-child(odd){transform:translateX(-3px)}.pcard:hover .strip i:nth-child(even){transform:translateX(3px)}
+@media (max-width:820px){.strip{grid-template-rows:repeat(5,20px);gap:4px}}
+.pop{grid-template-rows:auto 1fr auto auto}.qleft{margin:0;padding:8px 18px 0;font-size:.78rem;color:var(--mute);border-top:1px solid var(--line)}.qleft+.ask{border-top:0}
+.match{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;background:#fff}
+.match h4{margin:0;font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.match h4 i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.outfits{display:grid;gap:8px}.outfit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.86rem}
+.outfit b{font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);width:100%}
+.piece{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:5px 10px;cursor:pointer;font-size:.84rem}
+.piece:hover{border-color:var(--ink)}.piece i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:.84rem;color:var(--mute)}
+.m .chip{text-align:left}
+/* app feel + fun */
+.sticker{display:inline-block;transform:rotate(-3deg);background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:.82rem;font-weight:600;margin-bottom:18px;box-shadow:0 4px 14px rgba(40,30,10,.08)}
+.mark{background:linear-gradient(90deg,#f3d6a0,#d6a4a4,#9db3a0,#8fb0e8) no-repeat 0 88%/100% .28em;padding:0 .04em}
+.pcard{animation:float 4s ease-in-out infinite}.pcard:nth-child(2){animation-delay:-1.3s}.pcard:nth-child(3){animation-delay:-2.6s}
+.pcard:hover{animation-play-state:paused}
+@keyframes float{50%{translate:0 -5px}}
+.sw[aria-pressed="true"] i{animation:pop .35s}.heart[aria-pressed="true"]{animation:pop .35s}.piece:active,.chip:active,.btn:active{transform:scale(.96)}
+@keyframes pop{40%{transform:scale(1.22)}}
+.match.flash{animation:flash 1.2s}@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #f3d6a0}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--ai);padding:10px 16px;border-radius:12px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:rise2 .25s ease;max-width:calc(100vw - 32px)}
+@keyframes rise2{from{opacity:0;translate:0 10px}}
+.tabbar{display:none}
+@media (max-width:640px){
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+ .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:.68rem;font-weight:600;color:var(--mute);padding:4px 0;cursor:pointer}
+ .tabbar button[aria-current="page"]{color:var(--ink)}.tabbar button[aria-current="page"] svg{stroke-width:2.3}
+ .fab{display:none}body{padding-bottom:76px}footer{padding-bottom:24px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ .hero .start .btn{flex:1 1 40%}
+}
+.cn{font-weight:600;font-size:inherit;text-transform:none;letter-spacing:0;color:inherit;width:auto}.fin{width:100%;font-size:.78rem;color:var(--mute);margin-top:2px}.rule{margin:0;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.86rem}.rule b{font-weight:600;margin-right:6px}
+.locd{position:relative}.locd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8rem;background:var(--bg);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.locd summary::-webkit-details-marker{display:none}.locd[open] summary{border-color:var(--ink)}
+.locp{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.12);z-index:12}
+.locp input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+@media (max-width:640px){.me{display:none}.locp{right:-8px}}
+.outfit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--soft)}
+.outfit .ofx{display:grid;gap:6px;min-width:0}.outfit .pcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.outfit .ofx b{width:auto}
+.flat{background:#fff;border-radius:10px;padding:4px;aspect-ratio:4/5}.flat svg{width:100%;height:100%;display:block}
+.piece{background:#fff}
+.tiers{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:#fff;margin-bottom:14px;gap:2px}
+.tier{border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:.88rem;font-weight:500;color:var(--mute)}
+.tier[aria-pressed="true"]{background:var(--ink);color:var(--ai)}
+.hi{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--ink);border-radius:5px;padding:0 5px;color:var(--ink);font-weight:600;vertical-align:1px}
+.why{margin-top:10px}.why summary{font-size:.84rem;color:var(--mute)}.why p{margin-top:8px}
+.outfit .ofx b.cn{text-transform:none;letter-spacing:0;font-size:inherit;color:var(--ink);font-weight:600}
+/* one column for Colours and Style */
+.grid2{grid-template-columns:minmax(0,1fr)!important;max-width:780px;gap:28px}
+#s4 .wrap{max-width:900px}.gsub{margin:-12px 0 20px;max-width:60ch}
+.gblock{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;display:grid;gap:10px;margin-bottom:14px}.gblock h3{margin:0}.gblock h4{margin:0 0 6px;font-size:.8rem;font-weight:600}
+.dirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.dirc{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;text-align:left;cursor:pointer;display:grid;gap:4px;align-content:start}
+.dirc b{font-family:var(--disp);font-size:1.02rem;letter-spacing:-.01em}.dirc span{font-size:.8rem;color:var(--mute)}.dirc[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:#fff}
+.dsw{display:flex;gap:4px;margin-top:4px}.dsw i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.dirinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-top:6px}@media (max-width:640px){.dirinfo{grid-template-columns:minmax(0,1fr)}}
+.wtips{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.88rem}.wtips b{text-transform:capitalize;margin-right:4px}
+.mixes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.mix{background:var(--soft);border-radius:12px;padding:12px;display:grid;gap:6px}.mix p{margin:0;font-size:.82rem;color:var(--mute)}
+.bar{display:flex;height:36px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.gsw{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;background:#fff;border-radius:8px;padding:3px 8px}.gsw i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.gcols .gblock{margin:0}@media (max-width:760px){.gcols{grid-template-columns:minmax(0,1fr)}}.gcols{margin-bottom:14px}
+.glist{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.88rem}
+.ess{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.essi{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.essi label{display:flex;gap:8px;align-items:center;cursor:pointer}.essi input{accent-color:var(--ink);width:16px;height:16px}
+.accrec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.accrec .gsw{border:1px solid var(--line);font-size:.84rem;padding:5px 10px}.accrec .hint{margin-left:6px}
+#acclist .thumb svg{width:44%;height:44%}
+.list .item .brandpill{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;z-index:1}
+.m .brandpill{display:none}
+.stags{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0!important}.stags span{font-size:.68rem;background:var(--soft);border-radius:6px;padding:1px 7px;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div id="app">
+<header class="top"><div class="wrap">
+ <a class="logo" href="#home" data-go="0">StyleScan</a>
+ <nav class="nav" aria-label="Sections"><a href="#s1" data-go="1">Colours</a><a href="#s2" data-go="2">Style</a><a href="#s3" data-go="3">Shop</a><a href="#s5" data-go="5">Accessories</a><a href="#s4" data-go="4">Guide</a><a href="#s3" data-go="3">Saved<span id="hc"></span></a></nav>
+ <details class="locd" id="locd"><summary aria-label="Your location"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="loct">United Kingdom</span></summary>
+  <div class="locp"><b>Where are you?</b><p class="hint">Sets the shops, prices and currency, and helps the stylist plan for your weather.</p><div class="chips" id="locc"></div><label class="hint">Language</label><div class="chips" id="langc"><button type="button" class="chip" data-lang="en">English</button><button type="button" class="chip" data-lang="es">Español</button><button type="button" class="chip" data-lang="ro">Română</button></div><label class="hint" for="city">City (optional)</label><input id="city" placeholder="e.g. Manchester" autocomplete="address-level2"><button type="button" class="btn" id="locok">Done</button></div></details>
+ <button type="button" class="me" id="me" data-go="1"><i id="mei"></i><span id="met">Find your colours</span></button>
+</div></header>
+
+<main>
+<div class="hero" id="home"><div class="wrap">
+ <span class="sticker">Complimentary colour analysis</span>
+ <h1>Wear the <span class="mark">colours</span> that work for you.</h1>
+ <p>Find your palette, pick a style for your shape, and compare prices across the shops you already use.</p>
+ <form class="ask-hero" id="herof"><input id="heroq" placeholder="Ask your stylist… e.g. what should I pack for Lisbon?" autocomplete="off" aria-label="Ask your stylist"><button class="round" type="submit" aria-label="Ask"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+ <p class="hint wx">Tell it where and when. It plans outfits around the weather and your colours.</p>
+ <div class="chips qchips"><button type="button" class="chip qchip" data-hq="Beach weekend in Barcelona, what do I pack?"><span aria-hidden="true">☀️</span> Beach weekend in Barcelona, what do I pack?</button><button type="button" class="chip qchip" data-hq="Rainy Monday in London, what do I wear to work?"><span aria-hidden="true">🌧️</span> Rainy Monday in London, what do I wear to work?</button><button type="button" class="chip qchip" data-hq="Christmas market in Vienna, how do I stay warm and cute?"><span aria-hidden="true">❄️</span> Christmas market in Vienna, how do I stay warm and cute?</button><button type="button" class="chip qchip" data-hq="First date in Paris tonight, what if it gets chilly?"><span aria-hidden="true">🌤️</span> First date in Paris tonight, what if it gets chilly?</button><button type="button" class="chip qchip" data-hq="Ski trip to the Alps in January, what do I need?"><span aria-hidden="true">🎿</span> Ski trip to the Alps in January, what do I need?</button><button type="button" class="chip qchip" data-hq="Spring wedding in Lisbon, what should I wear?"><span aria-hidden="true">🌸</span> Spring wedding in Lisbon, what should I wear?</button></div>
+ <div class="start"><button type="button" class="btn" data-go="1">Find my colours</button><button type="button" class="btn ghost" data-go="2">Browse styles</button><button type="button" class="btn ghost" data-match="1">Match my outfit</button></div>
+ <p class="hint small-note">Or tap the palette that looks most like you</p>
+ <div class="fan" aria-label="Pick a palette"><button type="button" class="pcard" data-u="warm" data-jump="1" style="--r:-6deg;--tint:#fbf1e2"><span class="strip"><i style="background-color:#f3d6a0"></i><i style="background-color:#eba052"></i><i style="background-color:#d9714a"></i><i style="background-color:#8e9b4e"></i><i style="background-color:#6b4a32"></i></span><b>Golden Hour</b><small>Warm undertone</small></button><button type="button" class="pcard" data-u="neutral" data-jump="1" style="--r:0deg;--tint:#f7efeb"><span class="strip"><i style="background-color:#ecdccf"></i><i style="background-color:#d6a4a4"></i><i style="background-color:#9db3a0"></i><i style="background-color:#7f98b5"></i><i style="background-color:#7a3e4b"></i></span><b>Soft Bloom</b><small>Neutral undertone</small></button><button type="button" class="pcard" data-u="cool" data-jump="1" style="--r:6deg;--tint:#eef2fb"><span class="strip"><i style="background-color:#dfe8f8"></i><i style="background-color:#4d6bda"></i><i style="background-color:#1e8068"></i><i style="background-color:#7a3576"></i><i style="background-color:#c33664"></i></span><b>Winter Frost</b><small>Cool undertone</small></button></div>
+</div></div>
+
+<section class="sec" id="s1"><div class="wrap">
+ <div class="sec-head"><span>01</span><h2>Your colours</h2></div>
+ <div class="grid2">
+  <div class="stack">
+   <label class="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b style="font-weight:600">Upload a selfie</b><small>Daylight, no filter. Your photo stays on your device.</small><input type="file" accept="image/*" id="file"></label>
+   <canvas id="cv" hidden></canvas>
+   <p class="hint" id="tip" hidden>Now tap your cheek.</p>
+   <h3>Or choose your undertone</h3>
+   <div class="chips" id="ov"></div>
+   <input type="range" id="sl" min="22" max="55" value="36" aria-label="Colour preview height" hidden>
+  </div>
+  <div class="stack" id="out" hidden>
+   <div class="vibe" id="vibe"><span class="tone" id="tone"></span><small>Your colour vibe</small><b id="vn"></b><span id="tt"></span><span id="td"></span></div>
+   <h3>Your best colours</h3>
+   <div class="dots" id="pal"></div>
+   <h3>Also works on you</h3>
+   <div class="dots small" id="palx"></div>
+   <h3>Wardrobe basics</h3>
+   <div class="dots small" id="basics"></div>
+   <div class="match" id="match"></div>
+   <h3>Wear these away from your face</h3><p class="hint" style="margin-top:-6px">Still fine for trousers, skirts, shoes and bags.</p>
+   <div class="dots avoid" id="avd"></div>
+   <details><summary>Not sure? Try the wrist vein check</summary>
+    <p class="hint" style="margin-top:8px">Photograph your inner wrist in daylight. Tap a vein, then the skin right next to it.</p>
+    <details class="why"><summary>Why veins hint at your undertone</summary>
+     <p class="hint">Veins are the same colour on everyone. What changes is the skin you see them through. Skin with a golden or yellow undertone mixes with the blue and makes veins look <b>greenish</b>, so warm. Skin with a pink or rosy undertone keeps them looking <b>blue or purple</b>, so cool. If yours look like a mix of both, or it’s hard to tell, your skin has a balance of the two, which is <b>neutral</b>.</p>
+     <p class="hint">It’s a popular rule of thumb, not a science test: lighting, tan and your camera all shift what you see. Two more quick checks: if gold jewellery flatters you more, lean warm; if silver does, lean cool; if both look good, neutral. And if pure white looks better than cream next to your face, lean cool.</p>
+    </details>
+    <label class="up" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b style="font-weight:600">Upload wrist photo</b><small>Tap a vein, then the skin next to it.</small><input type="file" accept="image/*" id="wf"></label>
+    <canvas id="wc" hidden style="margin-top:8px"></canvas><p class="hint" id="wr" style="margin-top:6px"></p>
+   </details>
+   <div><button type="button" class="btn" data-go="2">Next: your style</button></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="sec" id="s2"><div class="wrap">
+ <div class="sec-head"><span>02</span><h2>Your style</h2></div>
+ <div class="grid2">
+  <div class="stack">
+   <h3>Shopping for</h3><div class="chips" id="gen"></div>
+   <h3>Body shape</h3><div class="chips" id="shape"></div>
+   <h3>Height</h3><div class="chips" id="ht"></div>
+   <h3 id="szh">Size</h3><div class="chips" id="sz"></div>
+   <h3>Or just browse</h3><div class="chips" id="items"></div>
+  </div>
+  <div class="stack">
+   <h3 id="rech">Picked for you</h3>
+   <div class="cards" id="recs"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="sec" id="s3"><div class="wrap">
+ <div class="sec-head"><span>03</span><h2>Best deals</h2></div>
+ <div class="tiers" id="tiers" role="group" aria-label="Shop type"></div>
+ <div class="shopbar"><div class="look" id="look"></div><div class="tabs" id="tabs"></div></div>
+ <div class="pairs" id="match2"></div>
+ <details class="filters"><summary><b style="font-weight:600">Filters</b><span id="fsum"></span></summary>
+  <div class="fbody"><div class="chips" id="fcol"></div><div class="chips" id="cty"></div>
+  <label class="hint" for="bud">Max price <b id="bv"></b></label><input type="range" id="bud" min="10" max="1000" step="10" value="1000">
+  <div class="chips" id="flt"></div></div>
+ </details>
+ <div class="meta"><p class="hint" id="cnt"></p></div>
+ <div class="list" id="list"></div>
+</div></section>
+<section class="sec" id="s5"><div class="wrap">
+ <div class="sec-head"><span>04</span><h2>Accessories</h2></div>
+ <p class="hint gsub" id="accsub"></p>
+ <div class="accrec" id="accrec"></div>
+ <div class="chips" id="acccat"></div>
+ <div class="chips" id="accitems" style="margin-top:10px"></div>
+ <div class="chips" id="acccol" style="margin-top:10px"></div>
+ <div class="list" id="acclist" style="margin-top:18px"></div>
+</div></section>
+<section class="sec" id="s4"><div class="wrap">
+ <div class="sec-head"><span>05</span><h2>Style guide</h2></div>
+ <div id="guide" data-noi18n></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+ <span><b style="color:var(--ink);font-weight:600">How prices work.</b> Prices shown are estimates from each store’s usual range. “Shop” opens that store’s own search for your colour and item, where you’ll see live stock and exact prices. We may earn a commission when you buy through our links; it never changes your price.</span>
+ <span>StyleScan · Find your colours, shop smarter.</span>
+</div></footer>
+
+<div class="fab" id="fab">
+ <div class="nudge" id="nudge" hidden><button type="button" id="nx" aria-label="Dismiss">×</button><span id="nt">Need a second opinion? Ask me.</span></div>
+ <button type="button" class="open" id="openb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Ask the stylist</button>
+</div>
+<div class="pop" id="pop" hidden role="dialog" aria-label="Your stylist">
+ <header><b><i></i>Your stylist</b><span style="display:flex;gap:6px"><button type="button" class="icon" id="spk" aria-pressed="false">Voice</button><button type="button" class="icon" id="cls" aria-label="Close">✕</button></span></header>
+ <div class="log" id="log" aria-live="polite"></div>
+ <p class="qleft" id="qleft" hidden></p>
+ <form class="ask" id="askf"><button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="askq" placeholder="Ask anything…" autocomplete="off" aria-label="Message your stylist"><button class="go" type="submit">Send</button></form>
+</div>
+<nav class="tabbar" aria-label="App"><button type="button" data-go="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5h1.5a2.5 2.5 0 0 0 0-5"/></svg>Colours</button><button type="button" data-go="2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 15h18l-9-7"/></svg>Style</button><button type="button" data-match="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="8" rx="2"/><rect x="13" y="12" width="8" height="8" rx="2"/><path d="M11 8h4a2 2 0 0 1 2 2v2M13 16H9a2 2 0 0 1-2-2v-2"/></svg>Match</button><button type="button" data-go="3"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Shop</button><button type="button" data-chat="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Stylist</button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<canvas id="confetti" hidden></canvas>
+</div>
+
+<script>
+/* ---------- i18n: English page, translated on the fly into Spanish or Romanian ---------- */
+const LC={es:{olive:'verde oliva',camel:'camel',rust:'teja',mustard:'mostaza',brown:'marrón',cream:'crema',khaki:'caqui',coral:'coral',orange:'naranja',teal:'verde azulado',navy:'azul marino',black:'negro',white:'blanco',grey:'gris',blue:'azul','light blue':'azul claro',green:'verde',purple:'morado',pink:'rosa',red:'rojo',burgundy:'burdeos',beige:'beige','off-white':'crudo',sage:'verde salvia',lilac:'lila','neon yellow':'amarillo flúor','bright orange':'naranja intenso',fuchsia:'fucsia','cool grey':'gris frío','warm beige':'beige cálido',gold:'dorado',silver:'plateado','rose gold':'oro rosa',tan:'tostado'},
+ro:{olive:'verde oliv',camel:'camel',rust:'ruginiu',mustard:'muștar',brown:'maro',cream:'crem',khaki:'kaki',coral:'coral',orange:'portocaliu',teal:'turcoaz',navy:'bleumarin',black:'negru',white:'alb',grey:'gri',blue:'albastru','light blue':'bleu',green:'verde',purple:'mov',pink:'roz',red:'roșu',burgundy:'bordo',beige:'bej','off-white':'ecru',sage:'verde salvie',lilac:'lila','neon yellow':'galben neon','bright orange':'portocaliu aprins',fuchsia:'fucsia','cool grey':'gri rece','warm beige':'bej cald',gold:'auriu',silver:'argintiu','rose gold':'aur roz',tan:'maro deschis'}};
+const LI={es:{'wrap dress':'vestido cruzado','midi dress':'vestido midi','maxi dress':'vestido largo','shirt dress':'vestido camisero','blazer':'blazer','trench coat':'gabardina','wool coat':'abrigo de lana','cropped jacket':'chaqueta corta','cardigan':'cárdigan','wide-leg trousers':'pantalón ancho','flared trousers':'pantalón acampanado','straight-leg jeans':'jeans rectos','flared jeans':'jeans acampanados','jumper':'jersey','a-line skirt':'falda evasé','midi skirt':'falda midi','pencil skirt':'falda lápiz','shirt':'camisa','wrap top':'top cruzado','peplum top':'top peplum','t-shirt':'camiseta','polo shirt':'polo','oxford shirt':'camisa oxford','overshirt':'sobrecamisa','hoodie':'sudadera con capucha','chinos':'pantalón chino','slim-fit jeans':'jeans slim','tailored trousers':'pantalón de traje','cargo trousers':'pantalón cargo','shorts':'bermudas','bomber jacket':'cazadora bomber','denim jacket':'cazadora vaquera','puffer jacket':'plumífero','clothes':'ropa','hoop earrings':'pendientes de aro','stud earrings':'pendientes de botón','pendant necklace':'collar con colgante','pearl necklace':'collar de perlas','chain bracelet':'pulsera de cadena','ring':'anillo','beret':'boina','bucket hat':'gorro de pescador','wide-brim hat':'sombrero de ala ancha','beanie':'gorro de punto','tote bag':'bolso shopper','crossbody bag':'bolso bandolera','shoulder bag':'bolso de hombro','clutch':'clutch','silk scarf':'pañuelo de seda','belt':'cinturón','sunglasses':'gafas de sol','leather strap watch':'reloj de correa de piel','metal strap watch':'reloj de correa metálica','leather belt':'cinturón de piel','wallet':'cartera','wool scarf':'bufanda de lana','baseball cap':'gorra','backpack':'mochila','messenger bag':'bandolera','tie':'corbata','cufflinks':'gemelos','signet ring':'anillo de sello'},
+ro:{'wrap dress':'rochie petrecută','midi dress':'rochie midi','maxi dress':'rochie maxi','shirt dress':'rochie tip cămașă','blazer':'sacou','trench coat':'trenci','wool coat':'palton din lână','cropped jacket':'jachetă scurtă','cardigan':'cardigan','wide-leg trousers':'pantaloni largi','flared trousers':'pantaloni evazați','straight-leg jeans':'blugi drepți','flared jeans':'blugi evazați','jumper':'pulover','a-line skirt':'fustă în A','midi skirt':'fustă midi','pencil skirt':'fustă creion','shirt':'cămașă','wrap top':'bluză petrecută','peplum top':'bluză peplum','t-shirt':'tricou','polo shirt':'tricou polo','oxford shirt':'cămașă oxford','overshirt':'cămașă overshirt','hoodie':'hanorac cu glugă','chinos':'pantaloni chino','slim-fit jeans':'blugi slim','tailored trousers':'pantaloni eleganți','cargo trousers':'pantaloni cargo','shorts':'pantaloni scurți','bomber jacket':'geacă bomber','denim jacket':'geacă de blugi','puffer jacket':'geacă matlasată','clothes':'haine','hoop earrings':'cercei rotunzi','stud earrings':'cercei mici','pendant necklace':'colier cu pandantiv','pearl necklace':'colier de perle','chain bracelet':'brățară lanț','ring':'inel','beret':'beretă','bucket hat':'pălărie bucket','wide-brim hat':'pălărie cu bor larg','beanie':'căciulă','tote bag':'geantă tote','crossbody bag':'geantă crossbody','shoulder bag':'geantă de umăr','clutch':'plic','silk scarf':'eșarfă de mătase','belt':'curea','sunglasses':'ochelari de soare','leather strap watch':'ceas cu curea din piele','metal strap watch':'ceas cu brățară metalică','leather belt':'curea din piele','wallet':'portofel','wool scarf':'fular din lână','baseball cap':'șapcă','backpack':'rucsac','messenger bag':'geantă messenger','tie':'cravată','cufflinks':'butoni','signet ring':'inel cu sigiliu'}};
+const LW={es:{pear:'pera',apple:'manzana',hourglass:'reloj de arena',rectangle:'rectángulo','inverted triangle':'triángulo invertido',triangle:'triángulo',trapezoid:'trapecio',oval:'óvalo',petite:'menuda',average:'media',tall:'alta',warm:'cálido',cool:'frío',neutral:'neutro',light:'clara',medium:'media',deep:'oscura'},
+ro:{pear:'pară',apple:'măr',hourglass:'clepsidră',rectangle:'dreptunghi','inverted triangle':'triunghi inversat',triangle:'triunghi',trapezoid:'trapez',oval:'oval',petite:'scundă',average:'medie',tall:'înaltă',warm:'cald',cool:'rece',neutral:'neutru',light:'deschisă',medium:'medie',deep:'închisă'}};
+const D={/* EN: [ES, RO] */
+'UK':['Reino Unido','Regatul Unit'],'Parisian':['Parisino','Parizian'],'Minimal':['Minimal','Minimal'],'Relaxed':['Relajado','Relaxat'],'Romantic':['Romántico','Romantic'],'Glam':['Glam','Glam'],'Sporty':['Deportivo','Sport'],'Accessories':['Accesorios','Accesorii'],'Jewellery':['Joyas','Bijuterii'],'Hats':['Sombreros','Pălării'],'Bags':['Bolsos','Genți'],'Scarves & belts':['Pañuelos y cinturones','Eșarfe și curele'],'Watches':['Relojes','Ceasuri'],'Leather goods':['Marroquinería','Articole din piele'],'Hats & scarves':['Gorros y bufandas','Căciuli și fulare'],'Finishing touches':['Toques finales','Detalii finale'],'Suits you':['Te favorece','Ți se potrivește'],'Picked for your style':['Elegido para tu estilo','Ales pentru stilul tău'],'All':['Todo','Toate'],
+'Jewellery, hats and bags chosen for your colouring and style.':['Joyas, sombreros y bolsos elegidos según tu colorido y estilo.','Bijuterii, pălării și genți alese după coloritul și stilul tău.'],'Watches, leather and finishing touches chosen for your colouring and style.':['Relojes, piel y toques finales elegidos según tu colorido y estilo.','Ceasuri, piele și detalii finale alese după coloritul și stilul tău.'],
+'No accessories match. Try another colour or shop type.':['No hay accesorios que coincidan. Prueba otro color o tipo de tienda.','Niciun accesoriu nu se potrivește. Încearcă altă culoare sau alt tip de magazin.'],
+'the unexpected shoe: trainers with tailoring or loafers with a dress':['el zapato inesperado: zapatillas con sastrería o mocasines con vestido','pantoful neașteptat: sneakeri la costum sau mocasini la rochie'],
+'Fit, silhouette and proportion come first: if one piece is loose, keep the other close to the body. (Inspired by Tim Gunn)':['Primero el ajuste, la silueta y la proporción: si una prenda es holgada, que la otra vaya más ceñida. (Inspirado en Tim Gunn)','Mai întâi croiala, silueta și proporția: dacă o piesă e largă, cealaltă să fie pe corp. (Inspirat de Tim Gunn)'],
+'Treat navy as your black, and mix one high-end piece with affordable basics. (Inspired by Inès de la Fressange)':['Usa el azul marino como tu negro y mezcla una prenda de alta gama con básicos asequibles. (Inspirado en Inès de la Fressange)','Tratează bleumarinul ca pe negru și combină o piesă premium cu bazice accesibile. (Inspirat de Inès de la Fressange)'],
+'Build your palette in three layers: base neutrals, main colours, a few accents. (Inspired by The Curated Closet)':['Construye tu paleta en tres capas: neutros base, colores principales y algunos acentos. (Inspirado en The Curated Closet)','Construiește-ți paleta în trei straturi: neutre de bază, culori principale și câteva accente. (Inspirat de The Curated Closet)'],
+'Add a third piece, like a jacket, scarf or belt, and an outfit becomes a look. Try the unexpected shoe, too. (Inspired by Allison Bornstein)':['Añade una tercera pieza, como una chaqueta, un pañuelo o un cinturón, y el conjunto se convierte en look. Prueba también el zapato inesperado. (Inspirado en Allison Bornstein)','Adaugă o a treia piesă, ca o jachetă, o eșarfă sau o curea, și ținuta devine un look. Încearcă și pantoful neașteptat. (Inspirat de Allison Bornstein)'],
+'Match the contrast of your outfit to your own colouring: low contrast if you are fair and soft, high if your hair and skin contrast strongly. (Inspired by Alan Flusser)':['Ajusta el contraste del look a tu colorido: poco contraste si eres clara y suave, mucho si tu pelo y tu piel contrastan. (Inspirado en Alan Flusser)','Potrivește contrastul ținutei cu coloritul tău: contrast mic dacă ești deschisă și delicată, mare dacă părul și pielea contrastează puternic. (Inspirat de Alan Flusser)'],
+'Dress for the occasion and your figure; simplicity is never wrong. (Inspired by Edith Head)':['Vístete para la ocasión y tu figura; la sencillez nunca falla. (Inspirado en Edith Head)','Îmbracă-te pentru ocazie și siluetă; simplitatea nu greșește niciodată. (Inspirat de Edith Head)'],'Style guide':['Guía de estilo','Ghid de stil'],'Guide':['Guía','Ghid'],'Style guide →':['Guía de estilo →','Ghid de stil →'],'Language':['Idioma','Limbă'],'Spain':['España','Spania'],'Romania':['Rumanía','România'],'United Kingdom':['Reino Unido','Regatul Unit'],
+'Men':['Hombre','Bărbați'],'Women':['Mujer','Femei'],'Ask':['Preguntar','Întreabă'],'App':['App','Aplicație'],'Shop':['Tienda','Magazin'],'Done':['Listo','Gata'],
+'Warm':['Cálido','Cald'],'Cool':['Frío','Rece'],'Neutral':['Neutro','Neutru'],'Pear':['Pera','Pară'],'Apple':['Manzana','Măr'],'Hourglass':['Reloj de arena','Clepsidră'],'Rectangle':['Rectángulo','Dreptunghi'],'Inverted triangle':['Triángulo invertido','Triunghi inversat'],'Triangle':['Triángulo','Triunghi'],'Trapezoid':['Trapecio','Trapez'],'Oval':['Óvalo','Oval'],
+'Petite':['Menuda','Scundă'],'Average':['Media','Medie'],'Tall':['Alta','Înaltă'],'Size':['Talla','Mărime'],'Best':['Mejor','Cel mai bun'],'Cheapest':['Más barato','Cel mai ieftin'],'Fastest':['Más rápido','Cel mai rapid'],
+'Send':['Enviar','Trimite'],'Save':['Guardar','Salvează'],'Style':['Estilo','Stil'],'Saved':['Guardados','Salvate'],'Voice':['Voz','Voce'],'Match':['Combinar','Asortează'],'Close':['Cerrar','Închide'],'Speak':['Hablar','Vorbește'],
+'Smart':['Elegante','Elegant'],'Classic':['Clásico','Clasic'],'Bold twist':['Toque atrevido','Notă îndrăzneață'],'Height':['Altura','Înălțime'],'change':['cambiar','schimbă'],'Colours':['Colores','Culori'],'Stylist':['Estilista','Stilist'],'Dismiss':['Cerrar','Închide'],
+'Filters':['Filtros','Filtre'],'♥ Saved':['♥ Guardados','♥ Salvate'],'High-end':['Alta gama','Premium'],'Next-day':['Al día siguiente','A doua zi'],'Sections':['Secciones','Secțiuni'],'StyleScan':['StyleScan','StyleScan'],
+'All shops':['Todas las tiendas','Toate magazinele'],'Affordable':['Asequible','Accesibil'],'Max price':['Precio máximo','Preț maxim'],'Any price':['Cualquier precio','Orice preț'],'Show more':['Ver más','Vezi mai multe'],'Shop type':['Tipo de tienda','Tip de magazin'],
+'Soft Bloom':['Soft Bloom','Soft Bloom'],'Golden Hour':['Golden Hour','Golden Hour'],'Winter Frost':['Winter Frost','Winter Frost'],
+'Your style':['Tu estilo','Stilul tău'],'Body shape':['Silueta','Forma corpului'],'Best deals':['Mejores ofertas','Cele mai bune oferte'],'Any colour':['Cualquier color','Orice culoare'],'Style rule':['Regla de estilo','Regulă de stil'],
+'Second-hand':['Segunda mano','Second-hand'],'Your colours':['Tus colores','Culorile tale'],'Shopping for':['Compras para','Cumperi pentru'],'Your stylist':['Tu estilista','Stilistul tău'],'Browse styles':['Ver estilos','Vezi stiluri'],'Next-day only':['Solo entrega al día siguiente','Doar livrare a doua zi'],
+'Your location':['Tu ubicación','Locația ta'],'Ask anything…':['Pregunta lo que quieras…','Întreabă orice…'],'Where are you?':['¿Dónde estás?','Unde ești?'],'Warm undertone':['Subtono cálido','Subton cald'],'Cool undertone':['Subtono frío','Subton rece'],'Neutral undertone':['Subtono neutro','Subton neutru'],
+'warm undertone':['subtono cálido','subton cald'],'cool undertone':['subtono frío','subton rece'],'neutral undertone':['subtono neutro','subton neutru'],'Or just browse':['O simplemente explora','Sau doar răsfoiește'],'Pick a palette':['Elige una paleta','Alege o paletă'],
+'City (optional)':['Ciudad (opcional)','Oraș (opțional)'],'Find my colours':['Descubre mis colores','Află-mi culorile'],'Match my outfit':['Combina mi look','Asortează-mi ținuta'],'Upload a selfie':['Sube un selfie','Încarcă un selfie'],'Wardrobe basics':['Básicos de armario','Piese de bază'],
+'Ask the stylist':['Pregunta a la estilista','Întreabă stilistul'],'e.g. Manchester':['p. ej. Barcelona','ex. Cluj'],'Your colour vibe':['Tu estilo de color','Vibe-ul tău de culoare'],'Next: your style':['Siguiente: tu estilo','Următorul pas: stilul tău'],'How prices work.':['Cómo funcionan los precios.','Cum funcționează prețurile.'],
+'Ask your stylist':['Pregunta a tu estilista','Întreabă stilistul'],'Find your colours':['Descubre tus colores','Află-ți culorile'],'Your best colours':['Tus mejores colores','Cele mai bune culori'],'Also works on you':['También te favorece','Îți vin bine și'],
+'Upload wrist photo':['Sube una foto de la muñeca','Încarcă o poză cu încheietura'],'Now tap your cheek.':['Ahora toca tu mejilla.','Acum atinge-ți obrazul.'],'Include second-hand':['Incluir segunda mano','Include second-hand'],'Message your stylist':['Escribe a tu estilista','Scrie-i stilistului'],
+'Colour preview height':['Altura de la prenda','Înălțimea piesei'],'Tap a piece to shop it.':['Toca una prenda para comprarla.','Atinge o piesă ca s-o cumperi.'],'Or choose your undertone':['O elige tu subtono','Sau alege-ți subtonul'],
+'Complimentary colour analysis':['Análisis de color gratuito','Analiză de culoare gratuită'],'Wear these away from your face':['Llévalos lejos de la cara','Poartă-le departe de față'],'Need a second opinion? Ask me.':['¿Una segunda opinión? Pregúntame.','Vrei o a doua părere? Întreabă-mă.'],
+'Why veins hint at your undertone':['Por qué las venas revelan tu subtono','De ce venele îți arată subtonul'],'Not sure? Try the wrist vein check':['¿No lo tienes claro? Prueba con las venas de la muñeca','Nu ești sigură? Încearcă testul venelor'],
+'Still fine for trousers, skirts, shoes and bags.':['Perfectos para pantalones, faldas, zapatos y bolsos.','Merg perfect la pantaloni, fuste, pantofi și genți.'],
+'Daylight, no filter. Your photo stays on your device.':['Luz natural, sin filtro. Tu foto no sale de tu dispositivo.','Lumină naturală, fără filtru. Poza rămâne pe dispozitivul tău.'],
+'Ask your stylist… e.g. what should I pack for Lisbon?':['Pregunta a tu estilista… p. ej. ¿qué llevo a Lisboa?','Întreabă stilistul… ex. ce îmi iau la Lisabona?'],
+'Nothing saved yet. Tap ♡ on any item to keep it here.':['Aún no has guardado nada. Toca ♡ en cualquier prenda para guardarla aquí.','Nimic salvat încă. Atinge ♡ pe orice produs ca să-l păstrezi aici.'],
+'Tap a vein, then the skin next to it.':['Toca una vena y luego la piel de al lado.','Atinge o venă, apoi pielea de lângă ea.'],
+'Photograph your inner wrist in daylight. Tap a vein, then the skin right next to it.':['Fotografía el interior de tu muñeca con luz natural. Toca una vena y luego la piel justo al lado.','Fotografiază interiorul încheieturii la lumină naturală. Atinge o venă, apoi pielea de lângă ea.'],
+'Tell it where and when. It plans outfits around the weather and your colours.':['Dile dónde y cuándo. Planea looks según el tiempo y tus colores.','Spune-i unde și când. Îți planifică ținutele după vreme și culorile tale.'],
+'Sets the shops, prices and currency, and helps the stylist plan for your weather.':['Define tiendas, precios y moneda, y ayuda a la estilista a tener en cuenta tu tiempo.','Stabilește magazinele, prețurile și moneda și îl ajută pe stilist să țină cont de vremea ta.'],
+'Or tap the palette that looks most like you':['O toca la paleta que más se parezca a ti','Sau atinge paleta care ți se potrivește cel mai bine'],
+'Find your palette, pick a style for your shape, and compare prices across the shops you already use.':['Descubre tu paleta, elige un estilo para tu silueta y compara precios en las tiendas que ya usas.','Află-ți paleta, alege un stil pentru silueta ta și compară prețurile din magazinele pe care le folosești deja.'],
+'StyleScan · Find your colours, shop smarter.':['StyleScan · Descubre tus colores, compra mejor.','StyleScan · Află-ți culorile, cumpără mai inteligent.'],
+'Prices shown are estimates from each store’s usual range. “Shop” opens that store’s own search for your colour and item, where you’ll see live stock and exact prices. We may earn a commission when you buy through our links; it never changes your price.':['Los precios son estimaciones según la gama habitual de cada tienda. «Comprar» abre la búsqueda de esa tienda para tu color y prenda, con stock y precios reales. Podemos ganar una comisión si compras a través de nuestros enlaces; nunca cambia tu precio.','Prețurile sunt estimări după gama obișnuită a fiecărui magazin. „Cumpără” deschide căutarea magazinului pentru culoarea și piesa ta, cu stocul și prețurile reale. Putem primi un comision când cumperi prin linkurile noastre; prețul tău nu se schimbă.'],
+'Veins are the same colour on everyone. What changes is the skin you see them through. Skin with a golden or yellow undertone mixes with the blue and makes veins look':['Las venas son del mismo color en todo el mundo. Lo que cambia es la piel a través de la que las ves. Una piel con subtono dorado o amarillo se mezcla con el azul y hace que las venas se vean','Venele au aceeași culoare la toată lumea. Diferă pielea prin care le vezi. Pielea cu subton auriu sau gălbui se amestecă cu albastrul și face venele să pară'],
+'greenish':['verdosas','verzui'],', so warm. Skin with a pink or rosy undertone keeps them looking':[', así que cálido. Una piel con subtono rosado hace que se vean',', deci cald. Pielea cu subton roz le face să pară'],'blue or purple':['azules o moradas','albastre sau mov'],
+', so cool. If yours look like a mix of both, or it’s hard to tell, your skin has a balance of the two, which is':[', así que frío. Si las tuyas parecen una mezcla de ambos, o cuesta saberlo, tu piel equilibra los dos: es',', deci rece. Dacă ale tale par un amestec sau e greu de spus, pielea ta le echilibrează pe amândouă, adică'],'neutral':['neutro','neutru'],
+'It’s a popular rule of thumb, not a science test: lighting, tan and your camera all shift what you see. Two more quick checks: if gold jewellery flatters you more, lean warm; if silver does, lean cool; if both look good, neutral. And if pure white looks better than cream next to your face, lean cool.':['Es una regla popular, no una prueba científica: la luz, el bronceado y la cámara cambian lo que ves. Dos pruebas rápidas más: si te favorece más el oro, tiende a cálido; si es la plata, a frío; si ambos, neutro. Y si el blanco puro te queda mejor que el crema junto a la cara, tiende a frío.','E o regulă populară, nu un test științific: lumina, bronzul și camera schimbă ce vezi. Încă două verificări rapide: dacă aurul te avantajează mai mult, ești mai degrabă caldă; dacă argintul, rece; dacă amândouă, neutră. Și dacă albul pur îți stă mai bine decât crem lângă față, ești mai degrabă rece.'],
+'Wear the':['Viste los','Poartă'],'colours':['colores','culorile'],'that work for you.':['que te favorecen.','care ți se potrivesc.'],
+'Tap a spot of bare skin (cheek or forehead) in even light.':['Toca un punto de piel (mejilla o frente) con luz uniforme.','Atinge o zonă de piele (obraz sau frunte) în lumină uniformă.'],
+'Tap the middle of a visible vein.':['Toca el centro de una vena visible.','Atinge mijlocul unei vene vizibile.'],'Now tap bare skin right next to the vein.':['Ahora toca la piel justo al lado de la vena.','Acum atinge pielea chiar lângă venă.'],
+'From my photo':['Según mi foto','Din poza mea'],'From my wrist':['Según mi muñeca','Din încheietură'],
+'Rich, saturated colours and strong contrast look striking on you.':['Los colores intensos y el contraste fuerte te quedan espectaculares.','Culorile intense și contrastul puternic îți stau spectaculos.'],
+'Soft to medium-contrast colours keep the look harmonious.':['Los colores de contraste suave o medio mantienen el look armonioso.','Culorile cu contrast mic sau mediu păstrează ținuta armonioasă.'],
+'You can carry both muted and bold shades.':['Te van tanto los tonos suaves como los intensos.','Îți stau bine și nuanțele discrete, și cele intense.'],
+'Saved to your list ♥':['Guardado en tu lista ♥','Salvat în lista ta ♥'],'Removed from your list':['Quitado de tu lista','Scos din lista ta'],'Showing high-end shops':['Mostrando tiendas de alta gama','Afișăm magazine premium'],'Showing affordable shops':['Mostrando tiendas asequibles','Afișăm magazine accesibile'],'Showing all shops':['Mostrando todas las tiendas','Afișăm toate magazinele'],
+'Pick a colour first, then I’ll match it for you':['Elige primero un color y te lo combino','Alege întâi o culoare și ți-o asortez'],'Loading products…':['Cargando productos…','Se încarcă produsele…'],
+'Nothing matches yet. Raise your max price, pick another colour, or turn off “Next-day only”.':['Aún no hay resultados. Sube el precio máximo, elige otro color o desactiva «Solo entrega al día siguiente».','Niciun rezultat încă. Mărește prețul maxim, alege altă culoare sau oprește „Doar livrare a doua zi”.'],
+'Products couldn’t load. Refresh the page to try again.':['No se pudieron cargar los productos. Recarga la página.','Produsele nu s-au putut încărca. Reîncarcă pagina.'],
+'You’ve used today’s AI questions. Back tomorrow!':['Ya has usado las preguntas de IA de hoy. ¡Vuelve mañana!','Ai folosit întrebările AI de azi. Revino mâine!'],'No questions left today':['No quedan preguntas hoy','Nu mai ai întrebări azi'],
+'I couldn’t reach the stylist. Check your connection and try again.':['No he podido contactar con la estilista. Revisa tu conexión e inténtalo de nuevo.','Nu am putut contacta stilistul. Verifică conexiunea și încearcă din nou.'],
+'The stylist chat needs to be opened in Claude. You can still browse colours, styles and prices.':['El chat de la estilista debe abrirse en Claude. Puedes seguir viendo colores, estilos y precios.','Chatul cu stilistul trebuie deschis în Claude. Poți răsfoi în continuare culori, stiluri și prețuri.'],
+'Make it cheaper':['Hazlo más barato','Fă-o mai ieftină'],'What shoes go with it?':['¿Qué zapatos le van?','Ce pantofi se potrivesc?'],'Give me an evening version':['Dame una versión de noche','Dă-mi o variantă de seară'],'What if it rains?':['¿Y si llueve?','Și dacă plouă?'],'Swap in my best colours':['Cámbialo a mis mejores colores','Pune culorile mele cele mai bune'],'Make it more casual':['Hazlo más casual','Fă-o mai lejeră'],'Add one statement piece':['Añade una prenda protagonista','Adaugă o piesă statement'],'What bag goes with it?':['¿Qué bolso le va?','Ce geantă se potrivește?'],'Make it work for the office':['Adáptalo a la oficina','Adapteaz-o pentru birou'],
+'Pack a carry-on for 4 days in Rome':['Maleta de mano para 4 días en Roma','Bagaj de mână pentru 4 zile la Roma'],'Wedding guest outfit in my colours':['Look de invitada de boda en mis colores','Ținută de invitată la nuntă în culorile mele'],'Wedding guest outfit, smart but not stuffy':['Look de invitado de boda, elegante sin ser rígido','Ținută de invitat la nuntă, elegantă dar relaxată'],
+'Date night look for a chilly evening':['Look de cita para una noche fresca','Ținută de întâlnire pentru o seară răcoroasă'],'Job interview outfit that feels like me':['Look de entrevista que sea muy yo','Ținută de interviu care să mă reprezinte'],'Which colours should I keep away from my face?':['¿Qué colores debo alejar de la cara?','Ce culori să țin departe de față?'],
+'Which colours suit me best?':['¿Qué colores me favorecen más?','Ce culori mi se potrivesc cel mai bine?'],'What’s one piece that would update my wardrobe?':['¿Qué prenda renovaría mi armario?','Ce piesă mi-ar împrospăta garderoba?'],
+'Beach weekend in Barcelona, what do I pack?':['Finde de playa en Barcelona, ¿qué llevo?','Weekend la plajă în Barcelona, ce îmi iau?'],'Rainy Monday in London, what do I wear to work?':['Lunes lluvioso en Londres, ¿qué me pongo para trabajar?','Luni ploioasă la Londra, ce port la birou?'],'Christmas market in Vienna, how do I stay warm and cute?':['Mercadillo navideño en Viena, ¿cómo voy abrigada y mona?','Târg de Crăciun la Viena, cum stau la căldură și arăt bine?'],'First date in Paris tonight, what if it gets chilly?':['Primera cita en París esta noche, ¿y si refresca?','Prima întâlnire la Paris diseară, și dacă se răcește?'],'Ski trip to the Alps in January, what do I need?':['Viaje de esquí a los Alpes en enero, ¿qué necesito?','Schi în Alpi în ianuarie, de ce am nevoie?'],'Spring wedding in Lisbon, what should I wear?':['Boda de primavera en Lisboa, ¿qué me pongo?','Nuntă de primăvară la Lisabona, ce port?'],
+'Rain in Manchester tomorrow, which jacket?':['Lluvia mañana en Bilbao, ¿qué chaqueta?','Ploaie mâine la Cluj, ce geacă?'],'Festival in Madrid in July, what’s cool and cool?':['Festival en Madrid en julio, ¿algo fresco y con estilo?','Festival la București în iulie, ce e lejer și cool?'],'Weekend in Rome, will I need a coat?':['Finde en Roma, ¿necesitaré abrigo?','Weekend la Roma, am nevoie de palton?'],'Job interview in Bucharest on Monday, what do I wear?':['Entrevista de trabajo el lunes, ¿qué me pongo?','Interviu luni la București, ce port?'],
+'Stick to three colours: one to lead, one to support, one accent.':['Limítate a tres colores: uno principal, uno de apoyo y un acento.','Rămâi la trei culori: una principală, una de sprijin și un accent.'],
+'Rule of thirds: tuck, crop or go high-waisted so the outfit splits about one third to two thirds.':['Regla de los tercios: mete la prenda, usa cropped o tiro alto para dividir el look en un tercio y dos tercios.','Regula treimilor: bagă bluza, alege cropped sau talie înaltă ca ținuta să se împartă cam o treime la două treimi.'],
+'Light colours draw the eye, dark ones quieten an area. Put the light shade where you want attention.':['Los colores claros atraen la mirada y los oscuros la calman. Pon el tono claro donde quieras atención.','Culorile deschise atrag privirea, cele închise o liniștesc. Pune nuanța deschisă unde vrei atenție.'],
+'Define the waist with a belt or tailoring to balance shoulders and hips.':['Marca la cintura con un cinturón o sastrería para equilibrar hombros y caderas.','Marchează talia cu o curea sau croială ca să echilibrezi umerii și șoldurile.'],
+'Vertical lines lengthen, horizontal lines widen. Use seams, stripes and hems on purpose.':['Las líneas verticales alargan y las horizontales ensanchan. Usa costuras, rayas y bajos con intención.','Liniile verticale alungesc, cele orizontale lățesc. Folosește cusături, dungi și tivuri cu intenție.'],
+'Keep the base simple and well cut, then let one accessory do the talking.':['Mantén la base sencilla y bien cortada, y deja que hable un accesorio.','Păstrează baza simplă și bine croită și lasă un accesoriu să vorbească.'],
+'Choose one signature piece in your best colour and wear it often. That becomes your look.':['Elige una prenda insignia en tu mejor color y llévala a menudo. Será tu sello.','Alege o piesă emblematică în cea mai bună culoare a ta și poart-o des. Devine semnătura ta.'],
+'Mix one classic outfit with one bolder twist each week, so your style grows.':['Combina cada semana un look clásico con uno más atrevido para que tu estilo crezca.','Combină în fiecare săptămână o ținută clasică cu una mai îndrăzneață, ca stilul tău să crească.'],
+'Fewer, better pieces: good fabric in a shade that suits you beats any trend.':['Menos prendas y mejores: un buen tejido en un tono que te favorece supera cualquier tendencia.','Mai puține piese, dar mai bune: un material bun într-o nuanță care îți stă bine bate orice trend.'],
+'Make it yours: a rolled sleeve, a tucked hem or a scarf turns basics into your style.':['Hazlo tuyo: una manga remangada, un bajo metido o un pañuelo convierten lo básico en tu estilo.','Fă-o a ta: o mânecă suflecată, un tiv băgat sau o eșarfă transformă bazicele în stilul tău.'],
+'Wear it like you mean it. Confidence finishes every outfit.':['Llévalo con seguridad. La confianza completa cualquier look.','Poart-o cu încredere. Încrederea completează orice ținută.'],
+'white trainers':['zapatillas blancas','sneakeri albi'],'clean white trainers':['zapatillas blancas impecables','sneakeri albi impecabili'],'dark leather loafers':['mocasines de piel oscuros','mocasini din piele închisă'],'tan leather loafers':['mocasines de piel color cuero','mocasini din piele maro deschis'],'one bold shoe or bag':['un zapato o bolso llamativo','un pantof sau o geantă statement'],'a belt at the waist':['un cinturón en la cintura','o curea în talie'],'tonal shoes to keep the line long':['zapatos del mismo tono para alargar la línea','pantofi în aceeași nuanță ca să alungești silueta'],'a slim belt':['un cinturón fino','o curea subțire'],
+'tuck the top or go high-waisted for a ⅓ : ⅔ split':['mete la prenda de arriba o usa tiro alto para dividir ⅓ : ⅔','bagă bluza sau alege talie înaltă pentru proporția ⅓ : ⅔'],
+};
+/* reasons on the style cards */
+Object.assign(D,{'Follows your defined waist':['Sigue tu cintura definida','Urmează talia ta definită'],'Show off the waist and balance the hips':['Lucen la cintura y equilibran las caderas','Pun în valoare talia și echilibrează șoldurile'],'Tailoring echoes your proportions':['La sastrería acompaña tus proporciones','Croiala îți urmează proporțiile'],'Follows your curves with a clean line':['Sigue tus curvas con una línea limpia','Îți urmează curbele cu o linie curată'],'Defines the waist':['Define la cintura','Definește talia'],
+'Skims the hips without clinging':['Roza las caderas sin ceñirse','Trece lejer peste șolduri'],'Balance the hips with fuller volume':['Equilibran las caderas con más volumen','Echilibrează șoldurile cu volum'],'Builds the shoulder line':['Construye la línea de hombros','Construiește linia umerilor'],'Balance the hips with a slight flare':['Equilibran las caderas con un ligero acampanado','Echilibrează șoldurile cu un evazat ușor'],'Adds interest up top':['Aporta interés arriba','Atrage atenția în partea de sus'],
+'Flatters the bust and skims the middle':['Favorece el pecho y disimula la cintura','Avantajează bustul și trece lejer peste talie'],'Falls straight past the middle':['Cae recto sobre la cintura','Cade drept peste talie'],'Creates a long vertical line':['Crea una línea vertical larga','Creează o linie verticală lungă'],'A clean line from hip to hem':['Una línea limpia de la cadera al bajo','O linie curată de la șold la tiv'],'A long, clean vertical line':['Una línea vertical larga y limpia','O linie verticală lungă și curată'],
+'Creates waist definition':['Define la cintura','Creează talie'],'Adds shape at the hips':['Da forma a las caderas','Dă formă șoldurilor'],'Builds curves through the leg line':['Crea curvas en la línea de la pierna','Creează curbe pe linia piciorului'],'Adds movement below':['Aporta movimiento abajo','Adaugă mișcare jos'],'Marks the waist':['Marca la cintura','Marchează talia'],
+'Add volume below to balance the shoulders':['Añaden volumen abajo para equilibrar los hombros','Adaugă volum jos ca să echilibreze umerii'],'Brings fullness to the lower half':['Aporta volumen a la parte inferior','Aduce volum în partea de jos'],'Add width below':['Añaden anchura abajo','Adaugă lățime jos'],'Adds fullness to the lower half':['Aporta volumen a la parte inferior','Adaugă volum în partea de jos'],'A V-neck draws the eye down the centre':['El escote en V lleva la mirada al centro','Decolteul în V duce privirea spre centru'],
+'Shows off a balanced frame':['Luce una figura equilibrada','Pune în valoare o siluetă echilibrată'],'Clean and sharp on classic proportions':['Limpia y nítida en proporciones clásicas','Curată și precisă pe proporții clasice'],'Sits neatly at the waist':['Queda justo en la cintura','Se oprește frumos în talie'],'Fitted without trying too hard':['Ajustado sin esfuerzo','Pe corp, fără să pară forțat'],'Smart, easy, versatile':['Elegante, fácil y versátil','Elegant, ușor și versatil'],
+'Balance broad shoulders':['Equilibran hombros anchos','Echilibrează umerii lați'],'Add volume below':['Añaden volumen abajo','Adaugă volum jos'],'Choose a V-neck to soften the shoulders':['Elige cuello en V para suavizar los hombros','Alege decolteu în V ca să îmblânzești umerii'],'Relaxed, without bulking up the top':['Relajada, sin abultar arriba','Lejeră, fără să îngroașe partea de sus'],'A straight line from shoulder to hem':['Una línea recta del hombro al bajo','O linie dreaptă de la umăr la tiv'],
+'Structured shoulders add width up top':['Los hombros estructurados dan anchura arriba','Umerii structurați adaugă lățime sus'],'Crisp collar draws the eye up':['El cuello nítido lleva la mirada hacia arriba','Gulerul crocant atrage privirea în sus'],'Skims the hips':['Roza las caderas','Trece lejer peste șolduri'],'Adds volume to the upper body':['Añade volumen al torso','Adaugă volum bustului'],
+'Layers add shape':['Las capas dan forma','Straturile dau formă'],'Creates a defined silhouette':['Crea una silueta definida','Creează o siluetă definită'],'Clean lines with a slight taper':['Líneas limpias que se estrechan un poco','Linii curate, ușor îngustate'],'Adds volume and structure':['Aporta volumen y estructura','Adaugă volum și structură'],'Layer it over a shirt for depth':['Llévalo sobre una camisa para dar profundidad','Poartă-l peste o cămașă pentru profunzime'],
+'Smooth vertical lines':['Líneas verticales suaves','Linii verticale fine'],'A clean, straight leg':['Una pierna recta y limpia','Un crac drept și curat'],'Open layers lengthen the body':['Las capas abiertas alargan el cuerpo','Straturile deschise alungesc corpul'],'A long, streamlined line':['Una línea larga y estilizada','O linie lungă și suplă'],'Choose a dark colour and regular fit':['Elige un color oscuro y corte regular','Alege o culoare închisă și croială regular'],
+'Keeps the waist high and legs long':['Mantiene la cintura alta y las piernas largas','Păstrează talia sus și picioarele lungi'],'Choose ankle length so hems don’t pool':['Elige largo tobillero para que no se arruguen','Alege lungimea la gleznă ca să nu se strângă'],'Easy and flattering on most frames':['Fácil y favorecedor en casi todas las figuras','Ușor și avantajos pe aproape orice siluetă'],'Layers over almost everything':['Va encima de casi todo','Merge peste aproape orice'],'Carries length beautifully':['Luce el largo de maravilla','Poartă lungimea superb'],'Balanced to your height':['Proporcionado a tu altura','Proporționat cu înălțimea ta'],
+'A neat, unbroken leg line':['Una línea de pierna limpia y continua','O linie a piciorului curată și continuă'],'Short length keeps the legs long':['El largo corto alarga las piernas','Lungimea scurtă alungește picioarele'],'Full-length volume suits a long frame':['El volumen a largo completo favorece a figuras altas','Volumul pe toată lungimea se potrivește siluetelor înalte']});
+const LANG_OF={uk:'en',es:'es',ro:'ro'};let lang='en';try{lang=JSON.parse(localStorage.getItem('ss')||'{}').lang||''}catch{}
+const li=()=>lang==='es'?0:1,cap1=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const tc=c=>LC[lang][c.toLowerCase()]||c.toLowerCase(),ti=i=>LI[lang][i.toLowerCase()]||i,tw=w=>LW[lang][w]||w;
+const COLRX='(rose gold|gold|silver|tan|light blue|off-white|neon yellow|bright orange|cool grey|warm beige|olive|camel|rust|mustard|brown|cream|khaki|coral|orange|teal|navy|black|white|grey|blue|green|purple|pink|red|burgundy|beige|sage|lilac|fuchsia)';
+const ITEMRX='('+Object.keys(LI.es).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[-]/g,'\\-')).join('|')+')';
+const IG={es:{'wrap dress':'m','midi dress':'m','maxi dress':'m','shirt dress':'m',blazer:'m','trench coat':'f','wool coat':'m','cropped jacket':'f',cardigan:'m','wide-leg trousers':'m','flared trousers':'m','straight-leg jeans':'mp','flared jeans':'mp',jumper:'m','a-line skirt':'f','midi skirt':'f','pencil skirt':'f',shirt:'f','wrap top':'m','peplum top':'m','t-shirt':'f','polo shirt':'m','oxford shirt':'f',overshirt:'f',hoodie:'f',chinos:'m','slim-fit jeans':'mp','tailored trousers':'m','cargo trousers':'m',shorts:'fp','bomber jacket':'f','denim jacket':'f','puffer jacket':'m','hoop earrings':'mp','stud earrings':'mp','pendant necklace':'m','pearl necklace':'m','chain bracelet':'f',ring:'m',beret:'f','bucket hat':'m','wide-brim hat':'m',beanie:'m','tote bag':'m','crossbody bag':'m','shoulder bag':'m',clutch:'m','silk scarf':'m',belt:'m',sunglasses:'fp','leather strap watch':'m','metal strap watch':'m','leather belt':'m',wallet:'f','wool scarf':'f','baseball cap':'f',backpack:'f','messenger bag':'f',tie:'f',cufflinks:'mp','signet ring':'m',clothes:'f'},
+ ro:{'wrap dress':'f','midi dress':'f','maxi dress':'f','shirt dress':'f',blazer:'n','trench coat':'n','wool coat':'n','cropped jacket':'f',cardigan:'n','wide-leg trousers':'mp','flared trousers':'mp','straight-leg jeans':'mp','flared jeans':'mp',jumper:'n','a-line skirt':'f','midi skirt':'f','pencil skirt':'f',shirt:'f','wrap top':'f','peplum top':'f','t-shirt':'n','polo shirt':'n','oxford shirt':'f',overshirt:'f',hoodie:'n',chinos:'mp','slim-fit jeans':'mp','tailored trousers':'mp','cargo trousers':'mp',shorts:'mp','bomber jacket':'f','denim jacket':'f','puffer jacket':'f','hoop earrings':'mp','stud earrings':'mp','pendant necklace':'n','pearl necklace':'n','chain bracelet':'f',ring:'n',beret:'f','bucket hat':'f','wide-brim hat':'f',beanie:'f','tote bag':'f','crossbody bag':'f','shoulder bag':'f',clutch:'n','silk scarf':'f',belt:'f',sunglasses:'mp','leather strap watch':'n','metal strap watch':'n','leather belt':'f',wallet:'n','wool scarf':'n','baseball cap':'f',backpack:'n','messenger bag':'f',tie:'f',cufflinks:'mp','signet ring':'n',clothes:'fp'}};
+const RO_ADJ={alb:['alb','albă','albi','albe'],negru:['negru','neagră','negri','negre'],'roșu':['roșu','roșie','roșii','roșii'],albastru:['albastru','albastră','albaștri','albastre'],verde:['verde','verde','verzi','verzi'],auriu:['auriu','aurie','aurii','aurii'],argintiu:['argintiu','argintie','argintii','argintii'],ruginiu:['ruginiu','ruginie','ruginii','ruginii'],portocaliu:['portocaliu','portocalie','portocalii','portocalii']};
+function agree(col,g){if(lang==='es'){if(col.includes(' '))return col;const pl=g==='mp'||g==='fp',f=g==='f'||g==='fp';
+  if(/^(negro|blanco|rojo|morado|dorado|plateado|crudo|tostado)$/.test(col))return col.slice(0,-1)+(f?'a':'o')+(pl?'s':'');
+  if(pl){if(col==='marrón')return'marrones';if(/^(azul|gris)$/.test(col))return col+'es';if(col==='verde')return'verdes'}return col}
+ const f=RO_ADJ[col];if(!f)return col;return f[g==='f'?1:g==='mp'?2:g==='fp'||(g==='n'&&false)?3:0]}
+const piece=(c,i)=>{if(lang==='en')return c+' '+i;const k=i.toLowerCase(),g=(IG[lang]||{})[k]||'m';return ti(i)+' '+agree(tc(c),g)};
+const PAT=()=>{const E=lang==='es';return[
+ [new RegExp(`^(Men's )?${COLRX}(?: ${ITEMRX})?$`,'i'),(m,men,c,i)=>cap1(i?piece(c,i):tc(c))+(men?(E?' (hombre)':' (bărbați)'):'')],
+ [new RegExp(`^${ITEMRX}$`,'i'),(m,i)=>cap1(ti(i))],
+ [/^(\d[\d,]*) matches(?: · prices are estimates)?$/,(m,n)=>E?`${n} resultados · precios estimados`:`${n} rezultate · prețuri estimate`],
+ [/^(\d+) saved items?$/,(m,n)=>E?`${n} guardados`:`${n} salvate`],
+ [/^(\d+) days?$/,(m,n)=>E?`${n} ${n==1?'día':'días'}`:`${n} ${n==1?'zi':'zile'}`],
+ [/^(.+) · (\d+) days?$/,(m,s,n)=>`${s} · ${n} ${E?(n==1?'día':'días'):(n==1?'zi':'zile')}`],
+ [/^Size (\S+) ·$/,(m,z)=>(E?'Talla ':'Mărime ')+z+' ·'],
+ [/^You’re shopping for · (Women|Men)$/,(m,g)=>(E?'Compras para · ':'Cumperi pentru · ')+D[g][li()]],
+ [new RegExp(`^What goes with ${COLRX}\\?$`,'i'),(m,c)=>E?`¿Qué combina con ${tc(c)}?`:`Ce se potrivește cu ${tc(c)}?`],
+ [new RegExp(`^Pairs well with ${COLRX}:$`,'i'),(m,c)=>E?`Combina bien con ${tc(c)}:`:`Se potrivește cu ${tc(c)}:`],
+ [new RegExp(`^How to wear your ${COLRX} (.+)$`,'i'),(m,c,i)=>E?`Cómo llevar tu ${ti(i)} ${tc(c)}`:`Cum să porți ${ti(i)} ${tc(c)}`],
+ [new RegExp(`^Does (?:an? )?${COLRX}(?: (.+))? suit me\\?$`,'i'),(m,c,i)=>E?`¿Me queda bien ${i?'un '+ti(i)+' '+tc(c):'el '+tc(c)}?`:`Mi se potrivește ${i?ti(i)+' '+tc(c):tc(c)}?`],
+ [/^What goes with an? (.+)\?$/,(m,i)=>E?`¿Qué combina con ${ti(i)}?`:`Ce se potrivește cu ${ti(i)}?`],
+ [/^What should I wear in (.+) this weekend\?$/,(m,c)=>E?`¿Qué me pongo en ${c} este fin de semana?`:`Ce să port în ${c} weekendul ăsta?`],
+ [/^Build me a capsule wardrobe under (.+)$/,(m,p)=>E?`Hazme un armario cápsula por menos de ${p}`:`Fă-mi o garderobă capsulă sub ${p}`],
+ [/^Picked for you · (.+)$/,(m,r)=>(E?'Elegido para ti · ':'Ales pentru tine · ')+(r==='choose a shape for more'?(E?'elige una silueta para ver más':'alege o siluetă pentru mai multe'):r.replace(' · on your photo (trousers and skirts show the colour up top)','').split(', ').map(tw).join(', ')+(r.includes('on your photo')?(E?' · en tu foto (pantalones y faldas muestran el color arriba)':' · pe poza ta (pantalonii și fustele arată culoarea sus)'):''))],
+ [/^Finish: (gold|silver|gold or silver) jewellery$/,(m,g)=>(E?'Remate: joyas ':'Finisaj: bijuterii ')+({gold:E?'doradas':'aurii',silver:E?'plateadas':'argintii','gold or silver':E?'doradas o plateadas':'aurii sau argintii'})[g]],
+ [/^3-colour rule:$/,()=>E?'Regla de 3 colores:':'Regula celor 3 culori:'],
+ [new RegExp(`^leads(?:, ${COLRX} supports)?(?:, ${COLRX} accents)?$`,'i'),(m,a,b)=>(E?'protagonista':'principală')+(a?(E?`, ${tc(a)} de apoyo`:`, ${tc(a)} de sprijin`):'')+(b?(E?`, ${tc(b)} de acento`:`, ${tc(b)} accent`):'')],
+ [/^(\d+) of (\d+) AI questions left today$/,(m,a,b)=>E?`Te quedan ${a} de ${b} preguntas de IA hoy`:`Mai ai ${a} din ${b} întrebări AI azi`],
+ [/^(Light|Medium|Deep) skin, (warm|cool|neutral) undertone$/,(m,d,u)=>E?`Piel ${tw(d.toLowerCase())}, subtono ${tw(u)}`:`Piele ${tw(d.toLowerCase())}, subton ${tw(u)}`],
+ [/^Nice pick! Finding (.+) deals…$/,(m,x)=>{const mm=x.match(new RegExp(`^${COLRX} (.+)$`,'i'));const t=mm?piece(mm[1],mm[2]):ti(x);return E?`¡Buena elección! Buscando ofertas de ${t}…`:`Bună alegere! Căutăm oferte pentru ${t}…`}],
+ [/^Shopping in ([^,]+)(?:, (.+))?$/,(m,c,city)=>(E?'Comprando en ':'Cumperi în ')+(D[c]?D[c][li()]:c)+(city?', '+city:'')],
+ [/^leads, (.+?) supports, all neutral, so add one accent with a bag, scarf or shoe$/,(m,a)=>E?`protagonista, ${tc(a)} de apoyo; todo neutro, así que añade un acento con bolso, pañuelo o zapato`:`principală, ${tc(a)} de sprijin; totul neutru, deci adaugă un accent cu o geantă, o eșarfă sau pantofi`],
+ [/^Your metal: (.+)$/,(m,c)=>(E?'Tu metal: ':'Metalul tău: ')+tc(c)],[/^Your leather: (.+)$/,(m,c)=>(E?'Tu piel: ':'Pielea ta: ')+c.split(', ').map(tc).join(', ')],
+ [/^(.+), (UK|Spain|Romania)$/,(m,c,k)=>c+', '+D[k][li()]],
+ [/^(.+) · (.+)$/,null],
+ [/^Search (.+) for (.+)$/,(m,s,t)=>(E?`Buscar ${T(t)} en ${s}`:`Caută ${T(t)} la ${s}`)],
+ [/^Your vein looks (.+?), which points to a (warm|cool|neutral) undertone\.(.*)$/,(m,v,u,rest)=>{const V={'bluish or purple':E?'azulada o morada':'albăstruie sau mov','greenish':E?'verdosa':'verzuie','a mix of blue and green':E?'una mezcla de azul y verde':'un amestec de albastru și verde'}[v]||v;
+   const r=rest.match(/Your photo said (\w+)/);return (E?`Tu vena se ve ${V}, lo que indica un subtono ${tw(u)}.`:`Vena ta pare ${V}, ceea ce indică un subton ${tw(u)}.`)+(r?(E?` Tu foto decía ${tw(r[1])}. Las venas son difíciles de juzgar en una foto, así que elige la paleta que prefieras.`:` Poza ta spunea ${tw(r[1])}. Venele sunt greu de judecat dintr-o poză, așa că alege paleta preferată.`):'')}],
+ [/^Hey! ✨ I see you’re looking at$/,()=>E?'¡Hola! ✨ Veo que estás mirando':'Salut! ✨ Văd că te uiți la'],
+ [/^\. Ask me anything: trips and weather, outfits for an occasion, what suits you, or what to buy\.$/,()=>E?'. Pregúntame lo que quieras: viajes y tiempo, looks para una ocasión, qué te favorece o qué comprar.':'. Întreabă-mă orice: călătorii și vreme, ținute pentru o ocazie, ce îți stă bine sau ce să cumperi.'],
+ [/^Ask me anything: trips and weather, outfits for an occasion, what suits you, or what to buy\.$/,()=>E?'Pregúntame lo que quieras: viajes y tiempo, looks para una ocasión, qué te favorece o qué comprar.':'Întreabă-mă orice: călătorii și vreme, ținute pentru o ocazie, ce îți stă bine sau ce să cumperi.'],
+ [/^Hey! ✨ Ask me anything: (.+)$/,()=>E?'¡Hola! ✨ Pregúntame lo que quieras: viajes y tiempo, looks para una ocasión, qué te favorece o qué comprar.':'Salut! ✨ Întreabă-mă orice: călătorii și vreme, ținute pentru o ocazie, ce îți stă bine sau ce să cumperi.'],
+ [/^No exact matches for “(.+)”, so showing all (.+)\. (\d+) found\.$/,(m,a,b,n)=>E?`Sin resultados exactos para «${ti(a)}»: mostramos ${ti(b)}. ${n} encontrados.`:`Niciun rezultat exact pentru „${ti(a)}”: afișăm ${ti(b)}. ${n} găsite.`],
+ [/^You've used your (\d+) stylist questions for today\..*$/,(m,n)=>E?`Ya has usado tus ${n} preguntas de hoy. Mañana se renuevan, y puedes seguir viendo colores, estilos y precios.`:`Ai folosit cele ${n} întrebări de azi. Se reînnoiesc mâine și poți răsfoi în continuare culori, stiluri și prețuri.`],
+ [/^Under (.+)$/,null],
+ [/^under (.+)$/,(m,p)=>(E?'hasta ':'sub ')+p],[/^any price$/,()=>E?'cualquier precio':'orice preț'],[/^high-end$/,()=>E?'alta gama':'premium'],[/^affordable$/,()=>E?'asequible':'accesibil'],[/^next-day$/,()=>E?'al día siguiente':'a doua zi'],[/^new only$/,()=>E?'solo nuevo':'doar nou'],[/^saved$/,()=>E?'guardados':'salvate'],
+]};
+let PATS=null,PL='';
+function T(o){if(lang==='en'||!o)return o;const m=o.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core)return o;
+ const d=D[core];if(d)return m[1]+d[li()]+m[3];
+ if(PL!==lang){PATS=PAT();PL=lang}
+ for(const[rx,f]of PATS){const mm=core.match(rx);if(!mm)continue;if(!f){if(core.includes(' · '))return m[1]+core.split(' · ').map(T).join(' · ')+m[3];continue}return m[1]+f(...mm)+m[3]}
+ return o}
+const ORIG=new WeakMap(),LAST=new WeakMap(),AT=['placeholder','aria-label','title'];
+const skipN=n=>{const e=n.nodeType===3?n.parentElement:n;return !e||e.closest('script,style,[data-noi18n],input,textarea')};
+function tn(n){if(skipN(n))return;const cur=n.data;let o=ORIG.get(n);if(o===undefined||cur!==LAST.get(n)){o=cur;ORIG.set(n,o)}const t=T(o);LAST.set(n,t);if(cur!==t)n.data=t}
+const AM=new WeakMap();function ta(e){if(e.closest('[data-noi18n]'))return;let m=AM.get(e);if(!m){m={};AM.set(e,m)}for(const a of AT){if(!e.hasAttribute(a))continue;const cur=e.getAttribute(a),r=m[a]||(m[a]={});if(r.o===undefined||cur!==r.t)r.o=cur;const t=T(r.o);r.t=t;if(cur!==t)e.setAttribute(a,t)}}
+function tAll(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())tn(n);(root.querySelectorAll?root:document).querySelectorAll('[placeholder],[aria-label],[title]').forEach(ta);document.documentElement.lang=lang==='en'?'en':lang}
+let busyT=false;const MO=new MutationObserver(ms=>{if(busyT)return;busyT=true;try{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(n=>n.nodeType===3?tn(n):n.nodeType===1&&(tAll(n),n.matches?.('[placeholder],[aria-label],[title]')&&ta(n)))}}finally{busyT=false}});
+function setLang(l){lang=l;save();tAll(document.body);try{looking()}catch{};document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang))}
+/* search understands Spanish and Romanian words (fusta, falda, rochie, vestido…) */
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const REV={};for(const L of['es','ro'])for(const[k,v]of Object.entries(LI[L]))REV[strip(v)]=k;
+const REVC={};for(const L of['es','ro'])for(const[k,v]of Object.entries(LC[L]))REVC[strip(v)]=k;
+const NOUN={fusta:'skirt',falda:'skirt',fuste:'skirt',faldas:'skirt',rochie:'dress',rochii:'dress',vestido:'dress',vestidos:'dress',pantaloni:'trousers',pantalon:'trousers',pantalones:'trousers',blugi:'jeans',vaqueros:'jeans',jeans:'jeans',camasa:'shirt',camisa:'shirt',tricou:'t-shirt',camiseta:'t-shirt',pulover:'jumper',jersey:'jumper',sacou:'blazer',blazer:'blazer',palton:'coat',abrigo:'coat',geaca:'jacket',chaqueta:'jacket',cazadora:'jacket',jacheta:'jacket',hanorac:'hoodie',sudadera:'hoodie',cardigan:'cardigan',trenci:'trench coat',gabardina:'trench coat',bluza:'top',top:'top',bermudas:'shorts',plumifero:'puffer jacket',polo:'polo shirt'};
+function toEnQ(q){const s=strip(q||'');if(!s)return'';if(REV[s])return REV[s];return s.split(/\s+/).map(w=>NOUN[w]||w).join(' ')}
+function toEnC(c){const s=strip(c||'');return REVC[s]?cap1(REVC[s]):c}
+
+
+
+const P={
+warm:{n:'Warm',c:[['Olive','#6b7a3a'],['Camel','#b88a5a'],['Rust','#a3472a'],['Mustard','#d19a2a'],['Brown','#6b4430'],['Cream','#f1e6cf'],['Khaki','#a89a6a'],['Coral','#e2725b'],['Orange','#d9731f'],['Teal','#2f7f7a']],a:[['Black','#111111'],['Grey','#8a9099'],['Lilac','#b6a6d8']]},
+cool:{n:'Cool',c:[['Navy','#1f2f55'],['Black','#111111'],['White','#f7f9fc'],['Grey','#8a9099'],['Blue','#2f56c7'],['Light blue','#a9c8e8'],['Green','#1c7a5a'],['Purple','#6a2f63'],['Pink','#d4729a'],['Red','#b0203a']],a:[['Orange','#d9731f'],['Mustard','#d19a2a'],['Beige','#cbb89a']]},
+neutral:{n:'Neutral',c:[['Navy','#34476b'],['Grey','#8f8f8f'],['Beige','#cbb89a'],['Off-white','#efe9df'],['Sage','#8fa58a'],['Teal','#2c7a86'],['Burgundy','#7a2b3b'],['Pink','#c58a8a'],['Light blue','#9ab6d0'],['Khaki','#8c8a64']],a:[['Neon yellow','#d8e63a'],['Bright orange','#ee5a1c'],['Fuchsia','#c2307f']]}};
+P.warm.x=[['Beige','#cbb89a'],['Off-white','#efe9df'],['Burgundy','#7a2b3b'],['Green','#3f5f3a'],['Navy','#34476b'],['Red','#b23a2a'],['Sage','#8fa58a']];
+P.cool.x=[['Burgundy','#6e1f33'],['Lilac','#b6a6d8'],['Teal','#2c7a86'],['Off-white','#efe9df'],['Sage','#8fa58a'],['Charcoal grey','#4a4f57']].map(c=>c[0]==='Charcoal grey'?['Grey','#4a4f57']:c).filter(c=>c[0]!=='Grey');
+P.neutral.x=[['Black','#1a1a1a'],['White','#f7f9fc'],['Olive','#6b7a3a'],['Camel','#b88a5a'],['Green','#1c7a5a'],['Red','#b0203a'],['Lilac','#b6a6d8'],['Brown','#6b4430']];
+const PAIR={olive:['cream','camel','white','navy','rust','beige'],camel:['navy','white','black','cream','burgundy','olive'],rust:['cream','olive','navy','light blue','camel','teal'],mustard:['navy','grey','cream','brown','teal','olive'],brown:['cream','light blue','sage','camel','white','teal'],cream:['camel','olive','brown','navy','rust','burgundy'],khaki:['white','navy','brown','coral','light blue','black'],coral:['navy','white','light blue','beige','khaki','teal'],orange:['navy','white','light blue','brown','cream','teal'],teal:['cream','mustard','rust','coral','camel','grey'],navy:['white','camel','beige','light blue','red','pink'],black:['white','camel','red','grey','pink','beige'],white:['navy','black','light blue','camel','red','green'],grey:['navy','pink','white','burgundy','lilac','black'],blue:['white','beige','grey','orange','navy','camel'],'light blue':['navy','white','beige','brown','khaki','grey'],green:['white','navy','beige','camel','pink','black'],purple:['grey','white','black','lilac','navy','beige'],pink:['navy','grey','white','burgundy','green','beige'],red:['navy','white','black','camel','grey','beige'],burgundy:['camel','grey','navy','pink','cream','olive'],beige:['navy','white','brown','black','olive','light blue'],'off-white':['camel','navy','olive','brown','sage','burgundy'],sage:['cream','white','beige','navy','brown','pink'],lilac:['grey','white','navy','sage','purple','beige']};
+const BASICS=['Navy','White','Off-white','Grey','Beige','Light blue','Black','Brown'];
+const OUT={women:{top:['t-shirt','shirt','jumper'],bottom:['wide-leg trousers','straight-leg jeans','midi skirt'],layer:['blazer','trench coat','cardigan']},men:{top:['t-shirt','oxford shirt','jumper'],bottom:['chinos','straight-leg jeans','tailored trousers'],layer:['overshirt','wool coat','bomber jacket']}};
+const flatlay=L=>{const g=(c,it,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path fill-rule="evenodd" d="${SHAPES[kind(it)]}" fill="${HEX[c]||'#ccc'}" stroke="rgba(0,0,0,.22)" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+ return`<svg viewBox="0 0 120 150">${L.dress?g(L.layer[0],L.layer[1],2,6,.78)+g(L.dress[0],L.dress[1],30,14,.95):g(L.layer[0],L.layer[1],0,2,.74)+g(L.bottom[0],L.bottom[1],34,66,.82)+g(L.top[0],L.top[1],44,10,.7)}</svg>`};
+const nm=k=>k[0].toUpperCase()+k.slice(1),dot=k=>`<i style="background:${HEX[k]||'#ccc'}"></i>`;
+function renderMatch(){
+ const u=und(),av=u?P[u].a.map(c=>c[0]):[];
+ $('basics').innerHTML=BASICS.filter(b=>!av.includes(b)).map(b=>`<button type="button" class="sw" data-c="${b}" aria-pressed="${!!col&&col[0]===b}"><i style="background:${HEX[b.toLowerCase()]}"></i>${b}</button>`).join('');
+ if(!col){$('match').hidden=true;$('match2').innerHTML='';return}
+ const k=col[0].toLowerCase(),pr=PAIR[k]||[],O=OUT[gen],a=k.match(/^[aeiou]/)?'an':'a';
+ const piece=(c,it)=>`<button type="button" class="piece" data-shop="${nm(c)}|${it}">${dot(c)}${nm(c)} ${it}</button>`;
+ const kd=sty?kind(sty):null,slot=!kd?'top':kd==='coat'?'layer':kd==='trousers'||kd==='skirt'?'bottom':kd==='dress'?'dress':'top';
+ const uu=und(),best=uu?P[uu].c.map(c=>c[0].toLowerCase()):[],QUIET=['black','white','grey','beige','navy','cream','off-white','brown','camel','khaki','light blue','blue'],bold=pr.find(c=>!QUIET.includes(c)&&HEX[c])||best.find(c=>c!==k&&!QUIET.includes(c)&&HEX[c])||'red';
+ const metal=uu==='cool'?'silver':uu==='warm'?'gold':(depth==='deep'?'gold':'silver'),shoe={0:pr.includes('white')?'white trainers':'clean white trainers',1:['navy','black','grey'].some(c=>pr.includes(c))?'dark leather loafers':'tan leather loafers',2:'the unexpected shoe: trainers with tailoring or loafers with a dress'};
+ const waist=/hourglass|rectangle/.test(shape||''),petite=hgt==='petite';
+ const finish=n=>`<span class="fin">Finish: ${metal} jewellery · ${petite?'tonal shoes to keep the line long':curDir()?G3(curDir().fin)[n]:shoe[n]}${waist||n===1?' · a belt at the waist':''}</span>`;
+ const NEUT={layer:['camel','navy','black','beige','grey','olive','brown','cream','khaki'],bottom:['light blue','beige','white','black','grey','navy','khaki','cream','brown','blue','olive'],top:['white','off-white','cream','grey','black','navy','light blue','beige']};
+ const base=curDir()?curDir().base:{warm:['camel','cream','brown','khaki'],cool:['navy','grey','white','black'],neutral:['beige','navy','grey','off-white']}[uu||'neutral'];
+ const LIGHT=['white','off-white','cream','beige','light blue','sage','lilac','pink'],DARK=['navy','black','brown','grey','olive','burgundy','khaki'],sh2=shape||'',lowHeavy=/pear|triangle/.test(sh2),topHeavy=/inverted|apple|oval/.test(sh2);
+ const soft=depth==='light',crisp=depth==='deep';
+ const pref0=slot=>(lowHeavy&&slot==='bottom')||(topHeavy&&slot==='top')?DARK:(lowHeavy&&slot==='top')||(topHeavy&&slot==='bottom')?LIGHT:[];
+ const pref=slot=>{let a=pref0(slot);if(soft)a=a.filter(x=>x!=='black');if(crisp)a=['white','black',...a];return a};
+ const pick=(slot,used,n)=>{const ok=NEUT[slot].filter(x=>!(soft&&x==='black')),c=[...pref(slot),...(curDir()?[...base.slice(n),...base.slice(0,n)]:[]),...pr.slice(n),...pr.slice(0,n),...base,...ok].find(x=>ok.includes(x)&&!used.includes(x));return c||ok.find(x=>!used.includes(x))};
+ const outfits=[['Classic',0],['Smart',1],['Bold twist',2]].map(([t,n])=>{const used=[k],c={};
+  const order=slot==='dress'?['layer']:['top','bottom','layer'].filter(x=>x!==slot);
+  order.forEach(x=>{c[x]=pick(x,used,n);used.push(c[x])});
+  if(n===2){const tgt=slot==='top'?'bottom':'top';if(slot!=='dress'&&bold&&bold!==k)c[tgt]=bold}
+  const it={top:O.top[n],bottom:O.bottom[n],layer:O.layer[n]};
+  const parts=slot==='dress'?[piece(k,sty),piece(c.layer,O.layer[n])]:['top','bottom','layer'].map(x=>x===slot?piece(k,sty||it[x]):piece(c[x],it[x]));
+  const look=slot==='dress'?{dress:[k,sty],layer:[c.layer,O.layer[n]]}:{top:slot==='top'?[k,sty||it.top]:[c.top,it.top],bottom:slot==='bottom'?[k,sty||it.bottom]:[c.bottom,it.bottom],layer:slot==='layer'?[k,sty||it.layer]:[c.layer,it.layer]};
+  const cols=slot==='dress'?[k,c.layer]:[k,...['top','bottom','layer'].filter(x=>x!==slot).map(x=>c[x])];if(cols.length===3){const Q=['black','white','grey','beige','navy','cream','off-white','brown','camel','khaki','light blue','blue'],acc=cols.slice(1).find(x=>!Q.includes(x));if(acc){const o=cols.slice(1).find(x=>x!==acc);cols.splice(0,3,k,o,acc)}else cols.length=2}const three=`<span class="fin">3-colour rule: <b class="cn">${cols[0]}</b> leads${cols[1]?`, ${cols[1]} supports`:''}${cols[2]?`, ${cols[2]} accents`:`, all neutral, so add one accent with a bag, scarf or shoe`}${slot!=='dress'?' · tuck the top or go high-waisted for a ⅓ : ⅔ split':''}</span>`;
+  return`<div class="outfit"><div class="flat" aria-hidden="true">${flatlay(look)}</div><div class="ofx"><b>${t}</b><div class="pcs">${parts.join('<span>+</span>')}</div>${three}${finish(n)}</div></div>`}).join('');
+ const RULES=['Fit, silhouette and proportion come first: if one piece is loose, keep the other close to the body. (Inspired by Tim Gunn)','Treat navy as your black, and mix one high-end piece with affordable basics. (Inspired by Inès de la Fressange)','Build your palette in three layers: base neutrals, main colours, a few accents. (Inspired by The Curated Closet)','Add a third piece, like a jacket, scarf or belt, and an outfit becomes a look. Try the unexpected shoe, too. (Inspired by Allison Bornstein)','Match the contrast of your outfit to your own colouring: low contrast if you are fair and soft, high if your hair and skin contrast strongly. (Inspired by Alan Flusser)','Dress for the occasion and your figure; simplicity is never wrong. (Inspired by Edith Head)','Stick to three colours: one to lead, one to support, one accent.','Rule of thirds: tuck, crop or go high-waisted so the outfit splits about one third to two thirds.','Light colours draw the eye, dark ones quieten an area. Put the light shade where you want attention.','Define the waist with a belt or tailoring to balance shoulders and hips.','Vertical lines lengthen, horizontal lines widen. Use seams, stripes and hems on purpose.','Keep the base simple and well cut, then let one accessory do the talking.','Choose one signature piece in your best colour and wear it often. That becomes your look.','Mix one classic outfit with one bolder twist each week, so your style grows.','Fewer, better pieces: good fabric in a shade that suits you beats any trend.','Make it yours: a rolled sleeve, a tucked hem or a scarf turns basics into your style.','Wear it like you mean it. Confidence finishes every outfit.'],rule=RULES[(k.length+(sty||'').length)%RULES.length];
+ $('match').hidden=false;
+ $('match').innerHTML=`<h4>${dot(k)}${sty?`How to wear your ${k} ${sty}`:`What goes with ${k}?`}</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="rule"><b>Style rule</b> ${rule}</p><p class="hint">Tap a piece to shop it. <button type="button" class="chip" data-go="4" style="margin-left:6px">Style guide →</button></p>`;
+ $('match2').innerHTML=`<span>Pairs well with ${k}:</span>`+pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('');
+}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.style.animation='none';e.offsetHeight;e.style.animation='';clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
+function showMatch(){if(!col){toast('Pick a colour first, then I’ll match it for you');go(1);return}const m=$('match');m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});m.classList.remove('flash');m.offsetWidth;m.classList.add('flash')}
+if('IntersectionObserver' in window)addEventListener('DOMContentLoaded',()=>{const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const n=en.target.id==='home'?'0':en.target.id.slice(1);document.querySelectorAll('.tabbar [data-go]').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}}),{rootMargin:'-45% 0px -50% 0px'});['home','s1','s2','s3','s5','s4'].forEach(i=>$(i)&&io.observe($(i)))});
+/* ---------- Style guide: frameworks from classic style thinking, written for StyleScan ---------- */
+const G3=o=>o[lang]||o.en;
+const DIRS={women:[
+ {id:'paris',n:{en:'Parisian chic',es:'Chic parisino',ro:'Chic parizian'},d:{en:'Effortless and a little undone: few colours, great basics, one feminine detail.',es:'Natural y un poco despreocupado: pocos colores, buenos básicos y un detalle femenino.',ro:'Firesc și puțin nonșalant: puține culori, piese de bază bune și un detaliu feminin.'},base:['navy','white','beige','black'],fin:{en:['ballet flats','a red lip','a trench over the shoulders'],es:['bailarinas','labios rojos','gabardina sobre los hombros'],ro:['balerini','ruj roșu','trenci aruncat pe umeri']},keys:['trench coat','straight-leg jeans','shirt','jumper','midi skirt']},
+ {id:'classic',n:{en:'Timeless classic',es:'Clásico atemporal',ro:'Clasic atemporal'},d:{en:'Polished, tailored and quietly expensive. Pieces you will wear for ten years.',es:'Pulido, a medida y discretamente caro. Prendas para diez años.',ro:'Îngrijit, croit și discret de scump. Piese pe care le porți zece ani.'},base:['navy','camel','cream','grey'],fin:{en:['pearl studs','leather loafers','a structured bag'],es:['pendientes de perla','mocasines de piel','un bolso estructurado'],ro:['cercei cu perle','mocasini din piele','o geantă structurată']},keys:['blazer','wool coat','shirt','wide-leg trousers','pencil skirt']},
+ {id:'minimal',n:{en:'Modern minimal',es:'Minimal moderno',ro:'Minimal modern'},d:{en:'Clean lines, no logos, tonal colour. Fabric and fit do the work.',es:'Líneas limpias, sin logos, color tonal. El tejido y el corte hacen el trabajo.',ro:'Linii curate, fără logo-uri, culori tonale. Materialul și croiala fac totul.'},base:['black','white','grey','off-white'],fin:{en:['one fine chain','sleek leather shoes','no visible logos'],es:['una cadena fina','zapatos de piel lisos','sin logos a la vista'],ro:['un lănțișor fin','pantofi simpli din piele','fără logo-uri vizibile']},keys:['wide-leg trousers','t-shirt','wool coat','shirt dress','cardigan']},
+ {id:'glam',n:{en:'Red-carpet glam',es:'Glamour de alfombra roja',ro:'Glamour de covor roșu'},d:{en:'One showpiece, everything else supports it. Shine, shape and a confident colour.',es:'Una pieza protagonista y lo demás la acompaña. Brillo, forma y un color con seguridad.',ro:'O piesă vedetă, restul o susține. Strălucire, formă și o culoare curajoasă.'},base:['black','burgundy','cream','navy'],fin:{en:['statement earrings','heeled sandals','a small clutch'],es:['pendientes llamativos','sandalias de tacón','un clutch pequeño'],ro:['cercei statement','sandale cu toc','un plic mic']},keys:['maxi dress','wrap dress','blazer','pencil skirt','wrap top']},
+ {id:'weekend',n:{en:'Relaxed weekend',es:'Fin de semana relajado',ro:'Weekend relaxat'},d:{en:'Comfort that still looks put together: soft knits, denim, easy layers.',es:'Comodidad que sigue pareciendo cuidada: punto suave, denim y capas fáciles.',ro:'Confort care arată totuși îngrijit: tricotaje moi, denim, straturi lejere.'},base:['light blue','cream','grey','khaki'],fin:{en:['white trainers','a canvas tote','a baseball cap'],es:['zapatillas blancas','un tote de lona','una gorra'],ro:['sneakeri albi','o sacoșă din pânză','o șapcă']},keys:['jumper','straight-leg jeans','t-shirt','cardigan','flared jeans']}],
+men:[
+ {id:'mclassic',n:{en:'Classic menswear',es:'Clásico masculino',ro:'Clasic masculin'},d:{en:'Tailoring that fits, quiet colours and leather that matches. Built to last.',es:'Sastrería que sienta bien, colores sobrios y piel a juego. Hecho para durar.',ro:'Croială care vine perfect, culori sobre și piele asortată. Făcut să dureze.'},base:['navy','grey','white','brown'],fin:{en:['belt matching the shoes','a simple watch','leather loafers'],es:['cinturón a juego con los zapatos','un reloj sencillo','mocasines de piel'],ro:['curea asortată cu pantofii','un ceas simplu','mocasini din piele']},keys:['blazer','oxford shirt','tailored trousers','wool coat','jumper']},
+ {id:'msmart',n:{en:'Smart casual',es:'Smart casual',ro:'Smart casual'},d:{en:'Sharp but relaxed: one tailored piece with one casual piece.',es:'Arreglado pero relajado: una prenda a medida con una casual.',ro:'Elegant dar relaxat: o piesă croită cu una casual.'},base:['navy','beige','white','light blue'],fin:{en:['clean white trainers','suede loafers','sleeves pushed up'],es:['zapatillas blancas impecables','mocasines de ante','mangas remangadas'],ro:['sneakeri albi impecabili','mocasini din piele întoarsă','mâneci suflecate']},keys:['overshirt','chinos','polo shirt','oxford shirt','bomber jacket']},
+ {id:'mminimal',n:{en:'Modern minimal',es:'Minimal moderno',ro:'Minimal modern'},d:{en:'Tonal outfits, no logos, strong fit. Black, white, grey and stone.',es:'Looks tonales, sin logos, buen corte. Negro, blanco, gris y piedra.',ro:'Ținute tonale, fără logo-uri, croială bună. Negru, alb, gri și bej.'},base:['black','grey','white','beige'],fin:{en:['minimal leather trainers','no visible logos','one quality watch'],es:['zapatillas de piel minimal','sin logos a la vista','un buen reloj'],ro:['sneakeri minimaliști din piele','fără logo-uri vizibile','un ceas de calitate']},keys:['t-shirt','tailored trousers','wool coat','jumper','slim-fit jeans']},
+ {id:'mparis',n:{en:'Parisian ease',es:'Estilo parisino',ro:'Lejeritate pariziană'},d:{en:'Navy, white and denim worn a little loosely, with a good coat.',es:'Azul marino, blanco y denim llevados con soltura, con un buen abrigo.',ro:'Bleumarin, alb și denim purtate lejer, cu un palton bun.'},base:['navy','white','light blue','camel'],fin:{en:['a striped knit','suede desert boots','a scarf knotted once'],es:['un jersey de rayas','botas desert de ante','una bufanda con un nudo'],ro:['un pulover în dungi','ghete desert din piele întoarsă','un fular înnodat o dată']},keys:['oxford shirt','straight-leg jeans','wool coat','jumper','trench coat']}]};
+const WORDS={en:['polished','relaxed','romantic','edgy','minimal','bold','playful','classic','sporty','elegant','cosy','sharp'],es:['pulido','relajado','romántico','atrevido','minimal','intenso','divertido','clásico','deportivo','elegante','acogedor','afilado'],ro:['îngrijit','relaxat','romantic','îndrăzneț','minimal','puternic','jucăuș','clasic','sport','elegant','confortabil','precis']};
+const WTIP={polished:{en:'Pressed fabrics, closed shoes, tidy hair: nothing creased.',es:'Tejidos planchados, zapato cerrado, pelo cuidado: nada arrugado.',ro:'Materiale călcate, pantofi închiși, păr îngrijit: nimic șifonat.'},relaxed:{en:'Soft fabrics and one easy layer, sleeves pushed up.',es:'Tejidos suaves y una capa ligera, mangas remangadas.',ro:'Materiale moi și un strat lejer, mânecile suflecate.'},romantic:{en:'Soft colours, a fluid skirt or a delicate neckline.',es:'Colores suaves, una falda fluida o un escote delicado.',ro:'Culori delicate, o fustă fluidă sau un decolteu fin.'},edgy:{en:'Add one hard piece: black leather, a boot or silver hardware.',es:'Añade una pieza dura: cuero negro, unas botas o herrajes plateados.',ro:'Adaugă o piesă dură: piele neagră, ghete sau accesorii argintii.'},minimal:{en:'Two colours at most, no logos, clean lines.',es:'Dos colores como máximo, sin logos, líneas limpias.',ro:'Maximum două culori, fără logo-uri, linii curate.'},bold:{en:'One strong colour or print, worn with confidence.',es:'Un color o estampado fuerte, con seguridad.',ro:'O culoare sau un imprimeu puternic, purtat cu încredere.'},playful:{en:'A fun accessory or an unexpected colour pair.',es:'Un accesorio divertido o una combinación inesperada.',ro:'Un accesoriu amuzant sau o combinație neașteptată de culori.'},classic:{en:'Tailoring, neutrals and one timeless accessory.',es:'Sastrería, neutros y un accesorio atemporal.',ro:'Croială, culori neutre și un accesoriu atemporal.'},sporty:{en:'Trainers, a zip or a knit polo with smart trousers.',es:'Zapatillas, una cremallera o un polo de punto con pantalón arreglado.',ro:'Sneakeri, un fermoar sau un polo tricotat cu pantaloni eleganți.'},elegant:{en:'Long lines, quiet colours, good shoes.',es:'Líneas largas, colores sobrios, buenos zapatos.',ro:'Linii lungi, culori sobre, pantofi buni.'},cosy:{en:'Chunky knits and warm textures in your palette.',es:'Punto grueso y texturas cálidas en tu paleta.',ro:'Tricotaje groase și texturi calde din paleta ta.'},sharp:{en:'Crisp collars, straight hems and structured shoulders.',es:'Cuellos firmes, bajos rectos y hombros estructurados.',ro:'Gulere crocante, tivuri drepte și umeri structurați.'}};
+const JEWEL={en:['Match the metal to your undertone: gold warms, silver cools, both suit neutral.','Mixing metals is chic when it looks deliberate: repeat each metal at least twice, or wear a two-tone piece that ties them together.','One statement at a time: bold earrings or a bold necklace, not both.','Scale to you: finer pieces for delicate features and frames, bigger pieces for strong features.','Pearls are the quickest way to look classic or Parisian, with denim as much as with a dress.','Men: match the watch strap to belt and shoes, keep metal finishes the same, and one ring is plenty.'],
+ es:['Elige el metal según tu subtono: el oro calienta, la plata enfría y ambos van con el neutro.','Mezclar metales queda chic si parece intencionado: repite cada metal al menos dos veces o usa una pieza bicolor que los una.','Una pieza protagonista cada vez: pendientes llamativos o collar llamativo, no ambos.','A tu escala: piezas finas para rasgos y figuras delicadas, piezas grandes para rasgos marcados.','Las perlas son la forma más rápida de verse clásica o parisina, con vaqueros o con vestido.','Hombre: correa del reloj a juego con cinturón y zapatos, mismo acabado de metal y basta con un anillo.'],
+ ro:['Alege metalul după subton: aurul încălzește, argintul răcește, amândouă merg la neutru.','Combinarea metalelor e elegantă când pare intenționată: repetă fiecare metal de cel puțin două ori sau poartă o piesă bicoloră care le leagă.','O singură piesă statement: cercei sau colier spectaculos, nu amândouă.','Pe măsura ta: piese fine pentru trăsături și siluete delicate, piese mari pentru trăsături puternice.','Perlele sunt cea mai rapidă cale spre un look clasic sau parizian, la blugi la fel de bine ca la rochie.','Bărbați: cureaua ceasului asortată cu cureaua și pantofii, același finisaj de metal și un singur inel ajunge.']};
+const ELEV={en:['Fit first: hemming trousers and taking in a waist costs little and changes everything.','Steam or press everything. Creases read cheap; crisp reads expensive.','Read labels: wool, cotton, linen and silk age better than shiny synthetics.','Swap plastic buttons for horn or metal ones.','Dress tonally: one colour head to toe instead of many looks instantly elevated.','Build on neutrals and add your best colour as the accent.','Spend on shoes and a bag; save on basics.','Skip visible logos and slogans.','De-pill knits and lint-roll dark fabrics.','Choose structure: a sharp shoulder, a straight hem and a pressed crease.','Tuck, roll and belt with intention. Styling is free.','Keep shoes clean and heels repaired.'],
+ es:['Primero el ajuste: subir el bajo o entallar la cintura cuesta poco y lo cambia todo.','Plancha o vaporiza todo. Las arrugas parecen baratas; lo impecable parece caro.','Lee las etiquetas: lana, algodón, lino y seda envejecen mejor que los sintéticos brillantes.','Cambia los botones de plástico por otros de asta o metal.','Viste tonal: un solo color de pies a cabeza eleva el look al instante.','Construye sobre neutros y usa tu mejor color como acento.','Invierte en zapatos y bolso; ahorra en básicos.','Evita logos y frases a la vista.','Quita las bolitas del punto y pasa el rodillo a la ropa oscura.','Elige estructura: hombro marcado, bajo recto y raya planchada.','Mete, remanga y usa cinturón con intención. El estilismo es gratis.','Lleva los zapatos limpios y los tacones arreglados.'],
+ ro:['Mai întâi croiala: scurtarea pantalonilor sau strâmtarea taliei costă puțin și schimbă tot.','Calcă sau aburește tot. Cutele par ieftine; o piesă impecabilă pare scumpă.','Citește etichetele: lâna, bumbacul, inul și mătasea arată mai bine în timp decât sinteticele lucioase.','Înlocuiește nasturii de plastic cu nasturi din corn sau metal.','Îmbracă-te tonal: o singură culoare din cap până-n picioare arată imediat mai elegant.','Construiește pe culori neutre și adaugă cea mai bună culoare a ta ca accent.','Investește în pantofi și geantă; economisește la piesele de bază.','Evită logo-urile și sloganurile vizibile.','Scoate scămoșeii de pe tricotaje și folosește rola pe hainele închise.','Alege structura: umăr bine definit, tiv drept și dungă călcată.','Bagă, suflecă și pune curea cu intenție. Stilizarea e gratis.','Ține pantofii curați și tocurile reparate.']};
+const ESS={women:[['white','shirt'],['white','t-shirt'],['navy','blazer'],['beige','trench coat'],['camel','wool coat'],['light blue','straight-leg jeans'],['black','wide-leg trousers'],['grey','jumper'],['cream','cardigan'],['black','midi skirt'],['navy','shirt dress'],['black','midi dress']],
+ men:[['white','oxford shirt'],['light blue','oxford shirt'],['white','t-shirt'],['navy','blazer'],['grey','tailored trousers'],['beige','chinos'],['blue','straight-leg jeans'],['navy','jumper'],['camel','wool coat'],['beige','trench coat'],['navy','bomber jacket'],['white','polo shirt']]};
+const MIXT={en:{t:'Tonal',td:'Shades of one colour family. The easiest way to look expensive.',c:'Contrast',cd:'Your colour with a calm neutral. Classic and safe.',a:'Accent',ad:'Neutrals with one pop of a matching colour.',r:'Balance it 60 · 30 · 10: most of the outfit in one colour, a third in the second, a touch of the accent.'},
+ es:{t:'Tonal',td:'Tonos de una misma familia. La forma más fácil de parecer cara.',c:'Contraste',cd:'Tu color con un neutro tranquilo. Clásico y seguro.',a:'Acento',ad:'Neutros con un toque de un color que combina.',r:'Equilíbralo 60 · 30 · 10: casi todo el look en un color, un tercio en el segundo y un toque del acento.'},
+ ro:{t:'Tonal',td:'Nuanțe din aceeași familie. Cel mai simplu mod de a arăta scump.',c:'Contrast',cd:'Culoarea ta cu un neutru calm. Clasic și sigur.',a:'Accent',ad:'Neutre cu o pată dintr-o culoare potrivită.',r:'Echilibrează 60 · 30 · 10: cea mai mare parte într-o culoare, o treime în a doua și o atingere de accent.'}};
+const TONAL={olive:['khaki','sage','brown'],camel:['beige','brown','cream'],rust:['coral','brown','camel'],mustard:['camel','cream','brown'],brown:['camel','beige','cream'],cream:['beige','off-white','camel'],khaki:['olive','beige','brown'],coral:['pink','rust','cream'],orange:['rust','coral','camel'],teal:['green','blue','sage'],navy:['blue','light blue','grey'],black:['grey','white','off-white'],white:['off-white','cream','grey'],grey:['black','white','light blue'],blue:['navy','light blue','grey'],'light blue':['blue','navy','white'],green:['sage','olive','teal'],purple:['lilac','burgundy','pink'],pink:['lilac','burgundy','coral'],red:['burgundy','pink','coral'],burgundy:['red','purple','pink'],beige:['camel','cream','off-white'],'off-white':['cream','beige','white'],sage:['green','olive','khaki'],lilac:['purple','pink','grey']};
+const GT={en:{h:'Style guide',sub:'Classic styling frameworks, made practical. Pick a direction and your three words: outfits and the stylist adapt.',dir:'Your style direction',w3:'Your style in three words',w3h:'Pick three words that describe how you want to look.',mix:'Mixing colours',jew:'Mixing jewellery',elev:'Look expensive for less',ess:'Wardrobe essentials',essh:'The core pieces most wardrobes are built on. Tick what you own; tap a piece to shop it.',keys:'Key pieces',fin:'Finishing touches',pickc:'Choose a colour in Your colours to see combinations.',got:'owned'},
+ es:{h:'Guía de estilo',sub:'Marcos clásicos de estilismo, hechos prácticos. Elige una dirección y tus tres palabras: los looks y la estilista se adaptan.',dir:'Tu dirección de estilo',w3:'Tu estilo en tres palabras',w3h:'Elige tres palabras que describan cómo quieres verte.',mix:'Combinar colores',jew:'Combinar joyas',elev:'Parecer cara por menos',ess:'Básicos de armario',essh:'Las prendas base de casi todo armario. Marca lo que tienes; toca una prenda para comprarla.',keys:'Prendas clave',fin:'Toques finales',pickc:'Elige un color en Tus colores para ver combinaciones.',got:'en tu armario'},
+ ro:{h:'Ghid de stil',sub:'Principii clasice de styling, făcute practice. Alege o direcție și cele trei cuvinte ale tale: ținutele și stilistul se adaptează.',dir:'Direcția ta de stil',w3:'Stilul tău în trei cuvinte',w3h:'Alege trei cuvinte care descriu cum vrei să arăți.',mix:'Combinarea culorilor',jew:'Combinarea bijuteriilor',elev:'Arată scump cu mai puțin',ess:'Piese esențiale',essh:'Piesele de bază ale aproape oricărei garderobe. Bifează ce ai; atinge o piesă ca s-o cumperi.',keys:'Piese cheie',fin:'Detalii finale',pickc:'Alege o culoare în Culorile tale ca să vezi combinații.',got:'deții'}};
+let dir=null,words3=[],owned=new Set();try{const g=JSON.parse(localStorage.getItem('ssg')||'{}');dir=g.dir||null;words3=g.words3||[];owned=new Set(g.owned||[])}catch{}
+const saveG=()=>{try{localStorage.setItem('ssg',JSON.stringify({dir,words3,owned:[...owned]}))}catch{}};
+const curDir=()=>DIRS[gen].find(x=>x.id===dir)||null;
+const sw=(c,lab)=>`<span class="gsw"><i style="background:${HEX[c]||'#ccc'}"></i>${lab||cap1(lang==='en'?c:tc(c))}</span>`;
+function renderGuide(){const t=GT[lang]||GT.en,L=lang,el=$('guide');if(!el)return;
+ const ds=DIRS[gen],cd=curDir(),k=col?col[0].toLowerCase():null,pr=k?(PAIR[k]||[]):[];
+ const quiet=['black','white','grey','beige','navy','cream','off-white','brown','camel','khaki','light blue','blue'];
+ const mix=k?`<div class="mixes">${[['t',[k,...(TONAL[k]||[]).slice(0,2)]],['c',[k,pr.find(c=>quiet.includes(c))||'white',pr.filter(c=>quiet.includes(c))[1]||'beige']],['a',[pr.find(c=>quiet.includes(c))||'navy',(pr.filter(c=>quiet.includes(c))[1])||'white',k]]].map(([m,cs])=>`<div class="mix"><div class="bar">${cs.map((c,i)=>`<i style="background:${HEX[c]};flex:${[6,3,1][i]}"></i>`).join('')}</div><b>${MIXT[L][m]}</b><p>${MIXT[L][m+'d']}</p><div class="chips">${cs.map(c=>sw(c)).join('')}</div></div>`).join('')}</div><p class="hint">${MIXT[L].r}</p>`:`<p class="hint">${t.pickc}</p>`;
+ el.innerHTML=`<p class="hint gsub">${t.sub}</p>
+ <div class="gblock"><h3>${t.dir}</h3><div class="dirs">${ds.map(x=>`<button type="button" class="dirc" data-dir="${x.id}" aria-pressed="${x.id===dir}"><b>${G3(x.n)}</b><span>${G3(x.d)}</span><span class="dsw">${x.base.map(c=>`<i style="background:${HEX[c]}"></i>`).join('')}</span></button>`).join('')}</div>
+ ${cd?`<div class="dirinfo"><div><h4>${t.keys}</h4><div class="chips">${cd.keys.map(it=>`<button type="button" class="piece" data-shop="${cap1(cd.base[0])}|${it}"><i style="background:${HEX[cd.base[0]]}"></i>${cap1(lang==='en'?it:ti(it))}</button>`).join('')}</div></div><div><h4>${t.fin}</h4><p class="hint">${G3(cd.fin).join(' · ')}</p></div></div>`:''}</div>
+ <div class="gblock"><h3>${t.w3}</h3><p class="hint">${t.w3h}</p><div class="chips">${WORDS.en.map((w,i)=>`<button type="button" class="chip" data-w3="${w}" aria-pressed="${words3.includes(w)}">${WORDS[L][i]}</button>`).join('')}</div>
+ ${words3.length?`<ul class="wtips">${words3.map(w=>`<li><b>${WORDS[L][WORDS.en.indexOf(w)]}</b> ${G3(WTIP[w])}</li>`).join('')}</ul>`:''}</div>
+ <div class="gblock"><h3>${t.mix}</h3>${mix}</div>
+ <div class="gcols"><div class="gblock"><h3>${t.jew}</h3><ul class="glist">${JEWEL[L].filter((x,i)=>i<5||gen==='men').map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="gblock"><h3>${t.elev}</h3><ul class="glist">${ELEV[L].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+ <div class="gblock"><h3>${t.ess}</h3><p class="hint">${t.essh}</p><div class="ess">${ESS[gen].map(([c,it])=>{const id=gen+':'+c+' '+it;return`<div class="essi"><label><input type="checkbox" data-own="${id}" ${owned.has(id)?'checked':''}> <span>${cap1(piece(c,it))}</span></label><button type="button" class="piece" data-shop="${cap1(c)}|${it}"><i style="background:${HEX[c]}"></i>${lang==='en'?'Shop':D.Shop[li()]}</button></div>`}).join('')}</div><p class="hint">${ESS[gen].filter(([c,it])=>owned.has(gen+':'+c+' '+it)).length} / ${ESS[gen].length} ${t.got}</p></div>`;
+}
+
+const ACAT={women:[['Jewellery',['hoop earrings','stud earrings','pendant necklace','pearl necklace','chain bracelet','ring']],['Hats',['beret','bucket hat','wide-brim hat','beanie']],['Bags',['tote bag','crossbody bag','shoulder bag','clutch']],['Scarves & belts',['silk scarf','belt','sunglasses']]],
+ men:[['Watches',['leather strap watch','metal strap watch']],['Leather goods',['leather belt','wallet']],['Bags',['backpack','messenger bag']],['Hats & scarves',['beanie','baseball cap','wool scarf']],['Finishing touches',['sunglasses','tie','cufflinks','signet ring','chain bracelet']]]};
+const ADIR={paris:['beret','pearl necklace','tote bag','silk scarf'],classic:['pearl necklace','stud earrings','shoulder bag','belt'],minimal:['pendant necklace','tote bag','stud earrings','sunglasses'],glam:['hoop earrings','clutch','chain bracelet','pendant necklace'],weekend:['bucket hat','crossbody bag','beanie','sunglasses'],mclassic:['leather strap watch','leather belt','cufflinks','tie'],msmart:['metal strap watch','leather belt','messenger bag','sunglasses'],mminimal:['metal strap watch','backpack','wallet','sunglasses'],mparis:['wool scarf','leather strap watch','messenger bag','beanie']};
+let acat=0,aitem=null,acol=null;
+function accRender(){if(!DB)return;const u=und(),cats=ACAT[gen];if(acat>=cats.length)acat=0;
+ const metal=u==='cool'?'silver':u==='warm'?'gold':(depth==='deep'?'gold':'silver'),leather=u==='cool'?['black','navy','burgundy']:u==='warm'?['tan','brown','camel']:['brown','black','tan'];
+ const suits=new Set([metal,...leather,...(u?[...P[u].c,...P[u].x].map(c=>c[0].toLowerCase()):[])]);
+ $('accsub').textContent=gen==='men'?'Watches, leather and finishing touches chosen for your colouring and style.':'Jewellery, hats and bags chosen for your colouring and style.';
+ const picks=(curDir()&&ADIR[curDir().id])||(gen==='men'?ADIR.mclassic:ADIR.classic);
+ $('accrec').innerHTML=`<span class="gsw"><i style="background:${HEX[metal]}"></i>Your metal: ${metal}</span><span class="gsw"><i style="background:${HEX[leather[0]]}"></i>Your leather: ${leather.join(', ')}</span><span class="hint">Picked for your style</span>${picks.map(it=>`<button type="button" class="piece" data-ai="${it}">${it[0].toUpperCase()+it.slice(1)}</button>`).join('')}`;
+ $('acccat').innerHTML=cats.map(([n],i)=>`<button type="button" class="chip" data-acat="${i}" aria-pressed="${i===acat&&!aitem}">${n}</button>`).join('');
+ const items=cats[acat][1];
+ $('accitems').innerHTML=`<button type="button" class="chip" data-ai="*" aria-pressed="${!aitem}">All</button>`+items.map(it=>`<button type="button" class="chip" data-ai="${it}" aria-pressed="${aitem===it}">${it[0].toUpperCase()+it.slice(1)}</button>`).join('');
+ const g=gen==='men'?'m':'w',pool=DB.filter(r=>r.country===cty&&r.g===g&&ACCSET.has(r.item)&&(aitem?r.item===aitem:items.includes(r.item))&&(tier==='all'||(tier==='high')===isHigh(r.merchant)));
+ const cols=[...new Set(pool.map(r=>r.colour))].sort((a,b)=>suits.has(b)-suits.has(a));
+ if(acol&&!cols.includes(acol))acol=null;
+ $('acccol').innerHTML=`<button type="button" class="chip" data-acol="*" aria-pressed="${!acol}">Any colour</button>`+cols.map(c=>`<button type="button" class="chip cchip" data-acol="${c}" aria-pressed="${acol===c}"><i style="background:${HEX[c]||'#ccc'}"></i>${c[0].toUpperCase()+c.slice(1)}${suits.has(c)?' ✓':''}</button>`).join('');
+ const res=pool.filter(r=>!acol||r.colour===acol).sort((a,b)=>(suits.has(b.colour)-suits.has(a.colour))||(a.price+a.delivery_days*4)-(b.price+b.delivery_days*4)).slice(0,12);
+ $('acclist').innerHTML=res.length?res.map(x=>card(x,CURS[x.country])).join(''):'<div class="empty">No accessories match. Try another colour or shop type.</div>';
+}
+const STAG={'trench coat':['Classic','Parisian'],'wool coat':['Classic','Minimal'],blazer:['Classic','Smart'],'cropped jacket':['Smart'],cardigan:['Relaxed','Parisian'],'wrap dress':['Romantic','Glam'],'midi dress':['Romantic','Classic'],'maxi dress':['Glam','Romantic'],'shirt dress':['Classic','Minimal'],'wide-leg trousers':['Minimal','Smart'],'flared trousers':['Glam'],'straight-leg jeans':['Parisian','Relaxed'],'flared jeans':['Relaxed'],'slim-fit jeans':['Smart'],jumper:['Relaxed','Parisian'],'a-line skirt':['Classic','Romantic'],'midi skirt':['Parisian','Romantic'],'pencil skirt':['Classic','Glam'],shirt:['Classic','Parisian'],'oxford shirt':['Classic','Smart'],'wrap top':['Romantic'],'peplum top':['Glam'],'t-shirt':['Minimal','Relaxed'],'polo shirt':['Smart','Sporty'],overshirt:['Relaxed','Smart'],hoodie:['Sporty','Relaxed'],chinos:['Smart','Classic'],'tailored trousers':['Classic','Minimal'],'cargo trousers':['Relaxed','Sporty'],shorts:['Relaxed'],'bomber jacket':['Sporty','Smart'],'denim jacket':['Relaxed'],'puffer jacket':['Sporty'],'pearl necklace':['Classic','Parisian'],beret:['Parisian'],'silk scarf':['Parisian','Classic'],'tote bag':['Minimal','Parisian'],'shoulder bag':['Classic'],clutch:['Glam'],'hoop earrings':['Glam'],'stud earrings':['Classic','Minimal'],'pendant necklace':['Minimal'],'wide-brim hat':['Romantic'],'bucket hat':['Relaxed'],beanie:['Relaxed'],'crossbody bag':['Relaxed'],'leather strap watch':['Classic'],'metal strap watch':['Smart','Minimal'],'leather belt':['Classic'],tie:['Classic'],cufflinks:['Classic'],'baseball cap':['Sporty'],backpack:['Relaxed'],'messenger bag':['Smart'],'wool scarf':['Classic']};
+const SHW={
+hourglass:{n:'Hourglass',r:[['wrap dress','Follows your defined waist'],['flared trousers','Show off the waist and balance the hips'],['blazer','Tailoring echoes your proportions'],['pencil skirt','Follows your curves with a clean line'],['wrap top','Defines the waist']]},
+pear:{n:'Pear',r:[['a-line skirt','Skims the hips without clinging'],['wide-leg trousers','Balance the hips with fuller volume'],['blazer','Builds the shoulder line'],['flared jeans','Balance the hips with a slight flare'],['peplum top','Adds interest up top']]},
+apple:{n:'Apple',r:[['wrap top','Flatters the bust and skims the middle'],['shirt dress','Falls straight past the middle'],['cardigan','Creates a long vertical line'],['straight-leg jeans','A clean line from hip to hem'],['wool coat','A long, clean vertical line']]},
+rectangle:{n:'Rectangle',r:[['wrap dress','Creates waist definition'],['peplum top','Adds shape at the hips'],['flared trousers','Builds curves through the leg line'],['midi skirt','Adds movement below'],['cropped jacket','Marks the waist']]},
+inverted:{n:'Inverted triangle',r:[['flared jeans','Add volume below to balance the shoulders'],['a-line skirt','Brings fullness to the lower half'],['wide-leg trousers','Add width below'],['midi skirt','Adds fullness to the lower half'],['wrap top','A V-neck draws the eye down the centre']]}};
+const SHM={
+trapezoid:{n:'Trapezoid',r:[['slim-fit jeans','Shows off a balanced frame'],['oxford shirt','Clean and sharp on classic proportions'],['bomber jacket','Sits neatly at the waist'],['polo shirt','Fitted without trying too hard'],['chinos','Smart, easy, versatile']]},
+inverted:{n:'Inverted triangle',r:[['straight-leg jeans','Balance broad shoulders'],['cargo trousers','Add volume below'],['t-shirt','Choose a V-neck to soften the shoulders'],['overshirt','Relaxed, without bulking up the top'],['wool coat','A straight line from shoulder to hem']]},
+triangle:{n:'Triangle',r:[['blazer','Structured shoulders add width up top'],['denim jacket','Builds the shoulder line'],['oxford shirt','Crisp collar draws the eye up'],['straight-leg jeans','Skims the hips'],['bomber jacket','Adds volume to the upper body']]},
+rectangle:{n:'Rectangle',r:[['overshirt','Layers add shape'],['blazer','Creates a defined silhouette'],['chinos','Clean lines with a slight taper'],['puffer jacket','Adds volume and structure'],['jumper','Layer it over a shirt for depth']]},
+oval:{n:'Oval',r:[['oxford shirt','Smooth vertical lines'],['tailored trousers','A clean, straight leg'],['cardigan','Open layers lengthen the body'],['wool coat','A long, streamlined line'],['polo shirt','Choose a dark colour and regular fit']]}};
+let gen='women';const SH=new Proxy({}, {get:(_,k)=>(gen==='men'?SHM:SHW)[k],ownKeys:()=>Reflect.ownKeys(gen==='men'?SHM:SHW),getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})});
+const HTW={petite:[['cropped jacket','Keeps the waist high and legs long'],['flared trousers','Choose ankle length so hems don’t pool']],average:[['shirt dress','Easy and flattering on most frames'],['trench coat','Layers over almost everything']],tall:[['maxi dress','Carries length beautifully'],['wool coat','Balanced to your height']]};
+const HTM={petite:[['slim-fit jeans','A neat, unbroken leg line'],['bomber jacket','Short length keeps the legs long']],average:[['overshirt','Easy and flattering on most frames'],['trench coat','Layers over almost everything']],tall:[['wool coat','Balanced to your height'],['cargo trousers','Full-length volume suits a long frame']]};
+const HT=new Proxy({}, {get:(_,k)=>(gen==='men'?HTM:HTW)[k]});
+const ITEMSW=['t-shirt','shirt','jumper','midi dress','trench coat','straight-leg jeans'],ITEMSM=['t-shirt','hoodie','jumper','chinos','straight-leg jeans','puffer jacket'];
+const CUR={uk:['£',1,'United Kingdom'],es:['€',1.17,'Spain'],ro:['lei ',5.8,'Romania']};
+const NK=s=>{s=(s||'').toLowerCase();return /hoodie/.test(s)?'hood':/blazer|jacket|coat|cardigan|overshirt|trench/.test(s)?'blazer':/jumper|knit/.test(s)?'knit':/t-shirt/.test(s)?'round':/shirt|polo/.test(s)?'shirt':/wrap|peplum|v-neck/.test(s)?'v':/dress/.test(s)?'scoop':/trouser|jeans|chinos|shorts|skirt/.test(s)?'bottom':'round'};
+function garment(c,W,H,y,kind,fill){
+ if(kind==='bottom')kind='round';
+ const neck={round:()=>c.quadraticCurveTo(W*.5,y+.13*H,W*.7,y),knit:()=>c.quadraticCurveTo(W*.5,y+.12*H,W*.7,y),hood:()=>c.quadraticCurveTo(W*.5,y+.13*H,W*.7,y),shirt:()=>c.quadraticCurveTo(W*.5,y+.09*H,W*.7,y),scoop:()=>c.quadraticCurveTo(W*.5,y+.27*H,W*.7,y),v:()=>{c.lineTo(W*.5,y+.27*H);c.lineTo(W*.7,y)},blazer:()=>{c.lineTo(W*.5,y+.34*H);c.lineTo(W*.7,y)}};
+ const body=()=>{c.beginPath();c.moveTo(0,H);c.lineTo(0,y+.08*H);c.quadraticCurveTo(W*.08,y+.01*H,W*.3,y);neck[kind]();c.quadraticCurveTo(W*.92,y+.01*H,W,y+.08*H);c.lineTo(W,H);c.closePath()};
+ c.save();body();c.fillStyle=fill;c.fill();
+ const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(.28,'rgba(0,0,0,0)');g.addColorStop(.72,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=g;c.fill();
+ c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=Math.max(1.5,W/260);c.stroke();body();c.clip();
+ const line=(pts,w,st)=>{c.beginPath();c.moveTo(...pts[0]);pts.slice(1).forEach(q=>c.lineTo(...q));c.lineWidth=w;c.strokeStyle=st;c.stroke()};
+ if(kind==='knit'||kind==='hood'){c.beginPath();c.moveTo(W*.3,y);neck[kind]();c.lineWidth=W*(kind==='hood'?.07:.035);c.strokeStyle='rgba(0,0,0,.16)';c.stroke()}
+ if(kind==='hood'){line([[W*.45,y+.13*H],[W*.44,y+.3*H]],W/140,'rgba(255,255,255,.7)');line([[W*.55,y+.13*H],[W*.56,y+.3*H]],W/140,'rgba(255,255,255,.7)')}
+ if(kind==='knit')for(let k=1;k<5;k++)line([[0,H-k*H*.012],[W,H-k*H*.012]],1,'rgba(0,0,0,.12)');
+ if(kind==='v')line([[W*.5,y+.27*H],[W*.24,H]],W/220,'rgba(0,0,0,.25)');
+ if(kind==='shirt'){c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(W*.33,y-.005*H);c.lineTo(W*.5,y+.09*H);c.lineTo(W*.4,y+.13*H);c.closePath();c.moveTo(W*.67,y-.005*H);c.lineTo(W*.5,y+.09*H);c.lineTo(W*.6,y+.13*H);c.closePath();c.fill();c.stroke();
+  line([[W*.5,y+.09*H],[W*.5,H]],W/300,'rgba(0,0,0,.25)');c.fillStyle='rgba(255,255,255,.75)';for(let b=y+.15*H;b<H;b+=.1*H){c.beginPath();c.arc(W*.52,b,W/110,0,7);c.fill()}}
+ if(kind==='blazer'){c.fillStyle='#f3efe7';c.beginPath();c.moveTo(W*.36,y+.01*H);c.lineTo(W*.5,y+.3*H);c.lineTo(W*.64,y+.01*H);c.quadraticCurveTo(W*.5,y+.08*H,W*.36,y+.01*H);c.fill();
+  line([[W*.3,y],[W*.45,y+.31*H],[W*.5,y+.34*H]],W/200,'rgba(0,0,0,.3)');line([[W*.7,y],[W*.55,y+.31*H],[W*.5,y+.34*H]],W/200,'rgba(0,0,0,.3)');
+  line([[W*.3,y],[W*.38,y+.2*H],[W*.45,y+.31*H]],W/260,'rgba(255,255,255,.25)');line([[W*.7,y],[W*.62,y+.2*H],[W*.55,y+.31*H]],W/260,'rgba(255,255,255,.25)')}
+ c.restore();
+}
+function tryOn(canvas,styleName){const w=canvas.width,h=canvas.height,c=canvas.getContext('2d'),ir=img.width/img.height,cr=w/h;let sw=img.width,sh=img.height,sx=0,sy=0;
+ if(ir>cr){sw=img.height*cr;sx=(img.width-sw)/2}else{sh=img.width/cr;sy=Math.max(0,Math.min(img.height-sh,(sel.y/cv.height)*img.height-sh*.35))}
+ c.drawImage(img,sx,sy,sw,sh,0,0,w,h);const yFull=img.height*(1-$('sl').value/100),y=(yFull-sy)*h/sh;garment(c,w,h,y,NK(styleName),col[1])}
+const canTry=()=>!!(img&&sel&&col);
+function previews(){if(!canTry())return;document.querySelectorAll('.rec').forEach(b=>{if(!b.querySelector('svg'))return;const cvs=document.createElement('canvas');cvs.width=300;cvs.height=300;tryOn(cvs,b.dataset.r);cvs.setAttribute('aria-hidden','true');b.querySelector('svg')?.replaceWith(cvs)});
+ const ls=$('look').querySelector('svg');if(ls&&sty){const cvs=document.createElement('canvas');cvs.width=160;cvs.height=160;tryOn(cvs,sty);ls.replaceWith(cvs)}}
+const VIBE={warm:['Golden Hour','#d9714a','#eba052'],cool:['Winter Frost','#4d6bda','#c33664'],neutral:['Soft Bloom','#d6a4a4','#9db3a0']};
+const SHAPES={shirt:'M30 18l12-6 8 9 8-9 12 6 12 16-12 6-4-6v42H34V34l-4 6-12-6zM42 12l8 9-6 6zM58 12l-8 9 6 6z',bag:'M22 42h56l5 44H17zM36 42v-6a14 14 0 0 1 28 0v6h-5v-6a9 9 0 0 0-18 0v6z',hat:'M12 66c0-6 16-10 38-10s38 4 38 10-16 8-38 8-38-2-38-8zM30 58c0-20 8-30 20-30s20 10 20 30z',watch:'M40 10h20v20H40zM40 70h20v20H40zM50 28a22 22 0 1 1 0 44a22 22 0 1 1 0-44z',jewel:'M50 22a28 28 0 1 1 0 56a28 28 0 1 1 0-56zm0 9a19 19 0 1 0 0 38a19 19 0 1 0 0-38z',belt:'M6 44h88v12H6zM60 40h16v20H60z',glasses:'M8 40h84v5H8zM12 44a15 13 0 0 0 30 0zM58 44a15 13 0 0 0 30 0z',scarf:'M32 12h18v52l10 24H40l-8-24zM50 12h18v44H50z',dress:'M38 10h24l4 14-6 4 14 58H26l14-58-6-4z',top:'M30 18l12-6h16l12 6 12 16-12 6-4-6v42H34V34l-4 6-12-6z',coat:'M32 10h36l10 12 4 66H66V40l-4-4v52H38V36l-4 4v48H18l4-66z',trousers:'M30 10h40l6 80H56l-6-50-6 50H24z',skirt:'M34 20h32l14 60H20z',knit:'M28 18l14-6h16l14 6 14 30-10 4-6-12v46H30V40l-6 12-10-4z'};
+const kind=s=>/earring|necklace|bracelet|signet|cufflink|^ring$| ring$/.test(s||'')?'jewel':/watch/.test(s||'')?'watch':/tote|clutch|backpack|wallet| bag$/.test(s||'')?'bag':/beret|beanie|cap$| hat$/.test(s||'')?'hat':/belt/.test(s||'')?'belt':/sunglasses/.test(s||'')?'glasses':/scarf|^tie$| tie$/.test(s||'')?'scarf':/dress/.test(s||'')?'dress':/coat|blazer|jacket|cardigan|overshirt/.test(s||'')?'coat':/trouser|jeans|chinos|shorts/.test(s||'')?'trousers':/skirt/.test(s||'')?'skirt':/knit|jumper|hoodie/.test(s||'')?'knit':/shirt/.test(s||'')&&!/t-shirt|polo/.test(s||'')?'shirt':'top';
+const HEX={gold:'#c9a24a',silver:'#c0c4c8','rose gold':'#d9a08b',tan:'#b07a4a',olive:'#6b7a3a',camel:'#b88a5a',rust:'#a3472a',mustard:'#d19a2a',brown:'#6b4430',cream:'#f1e6cf',khaki:'#a89a6a',coral:'#e2725b',orange:'#d9731f',teal:'#2f7f7a',navy:'#1f2f55',black:'#1a1a1a',white:'#f7f9fc',grey:'#8a9099',blue:'#2f56c7','light blue':'#a9c8e8',green:'#1c7a5a',purple:'#6a2f63',pink:'#d4729a',red:'#b0203a',burgundy:'#7a2b3b',beige:'#cbb89a','off-white':'#efe9df',sage:'#8fa58a',lilac:'#b6a6d8'};
+const garm=(s,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${SHAPES[kind(s)]}" fill="${c||'#c9c0b0'}" stroke="rgba(0,0,0,.18)" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('ssh')||'[]'))}catch{}
+let view=1,celebrated=true;
+function go(n){view=n;const el=n?$('s'+n):$('home');el?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;c.hidden=false;
+ const cols=(P[und()]||P.warm).c.map(z=>z[1]),ps=Array.from({length:90},()=>({x:W/2,y:H*.35,vx:(Math.random()-.5)*10,vy:-Math.random()*9-3,r:Math.random()*6+3,c:cols[Math.random()*cols.length|0],a:Math.random()*6}));let t=0;
+ (function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++t<110)requestAnimationFrame(f);else c.hidden=true})()}
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let tier='all',colSet=false,usrc=null,onlySaved=false,img=null,sel=null,cheekU=null,vein=null,ovr=null,depth=null,col=null,shape=null,hgt='average',sty=null,size='10',cty='uk',nd=false,sh=true,tab='best',data=null,timer;
+const und=()=>ovr||cheekU;let city='';
+try{const s=JSON.parse(localStorage.getItem('ss')||'{}');({ovr=null,shape=null,hgt='average',size='10',cty='uk',gen='women',city=''}=s)}catch{}
+if(shape&&!SH[shape])shape=null;if(gen==='men'&&/^\d/.test(size))size='M';
+const save=()=>{try{localStorage.setItem('ss',JSON.stringify({ovr,shape,hgt,size,cty,gen,city,lang}))}catch{}};
+
+/* ---------- Step 1: colours ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;const w=Math.min(560,im.width);cv.width=w;cv.height=im.height*w/im.width;cv.hidden=false;$('tip').hidden=false;sel=null;draw();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)});
+function draw(){
+ if(!img)return;cx.drawImage(img,0,0,cv.width,cv.height);
+ if(col&&sel)garment(cx,cv.width,cv.height,cv.height*(1-$('sl').value/100),NK(sty||''),col[1]);
+ else if(sel){cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(sel.x,sel.y,10,0,7);cx.stroke()}
+}
+const avg=(c,x,y,s)=>{const d=c.getImageData(Math.max(0,x-s),Math.max(0,y-s),s*2,s*2).data;let R=0,G=0,B=0,n=d.length/4;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}return[R/n,G/n,B/n]};
+const pos=(el,e)=>{const r=el.getBoundingClientRect();return[(e.clientX-r.left)*el.width/r.width,(e.clientY-r.top)*el.height/r.height]};
+cv.addEventListener('click',e=>{const[x,y]=pos(cv,e);sel={x,y};col=null;cx.drawImage(img,0,0,cv.width,cv.height);const[r,g,b]=avg(cx,x,y,Math.max(4,Math.round(cv.width/60)));
+ const mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,l=(mx+mn)/2,dl=mx-mn;let h=0;const R=r/255,G=g/255,B=b/255;
+ if(dl>0){h=mx===R?((G-B)/dl)%6:mx===G?(B-R)/dl+2:(R-G)/dl+4;h=(h*60+360)%360}
+ cheekU=h<17?'cool':h>27?'warm':'neutral';depth=l>.68?'light':l>.45?'medium':'deep';ovr=null;
+ $('tone').style.background=`rgb(${r|0},${g|0},${b|0})`;$('tip').hidden=true;usrc='face';colours(true)});
+function colours(pickFirst){
+ const u=und();$('ov').innerHTML=[...(cheekU&&img?[['face','From my photo']]:[]),...(vein?[['wrist','From my wrist']]:[]),['warm','Warm'],['cool','Cool'],['neutral','Neutral']].map(o=>`<button type="button" class="chip" data-u="${o[0]}" aria-pressed="${o[0]==='face'?(!ovr&&!!cheekU):o[0]==='wrist'?usrc==='wrist':usrc!=='wrist'&&ovr===o[0]}">${o[1]}</button>`).join('');
+ if(!u){$('out').hidden=true;return}
+ $('out').hidden=false;const p=P[u],V=VIBE[u];$('vn').textContent=V[0];$('vibe').style.setProperty('--v1',V[1]);$('vibe').style.setProperty('--v2',V[2]);$('mei').style.background=`conic-gradient(${p.c.slice(0,4).map((c,i)=>c[1]+' '+i*25+'% '+(i+1)*25+'%').join(',')})`;$('met').textContent=V[0];if(!celebrated){celebrated=true;confetti()}if(pickFirst||(!colSet&&!col))col=p.c[0];colSet=true;
+ if(!img||!sel)$('tone').style.background='var(--line)';
+ $('tt').textContent=(depth&&img?cap(depth)+' skin, ':'')+u+' undertone';
+ $('td').textContent=depth==='deep'?'Rich, saturated colours and strong contrast look striking on you.':depth==='light'?'Soft to medium-contrast colours keep the look harmonious.':depth?'You can carry both muted and bold shades.':'';
+ $('pal').innerHTML=p.c.map((c,i)=>`<button type="button" class="sw" data-c="${c[0]}" aria-pressed="${!!col&&c[0]===col[0]}" style="animation-delay:${i*40}ms"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('');
+ $('palx').innerHTML=p.x.map(c=>`<button type="button" class="sw" data-c="${c[0]}" aria-pressed="${!!col&&c[0]===col[0]}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('');
+ $('avd').innerHTML=p.a.map(c=>`<span class="sw"><i style="background:${c[1]}"></i>${c[0]}</span>`).join('');
+ $('sl').hidden=!(img&&sel);draw();style();looking();search();
+}
+$('sl').addEventListener('input',()=>{draw();style();looking()});
+// vein check
+const wc=$('wc'),wx=wc.getContext('2d');let wim=null,wv=null;
+$('wf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{wim=im;wc.width=Math.min(560,im.width);wc.height=im.height*wc.width/im.width;wx.drawImage(im,0,0,wc.width,wc.height);wc.hidden=false;wv=null;$('wr').textContent='Tap the middle of a visible vein.';URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)});
+wc.addEventListener('click',e=>{if(!wim)return;const[x,y]=pos(wc,e),p=avg(wx,x,y,Math.max(2,Math.round(wc.width/120)));
+ if(!wv){wv=p;$('wr').textContent='Now tap bare skin right next to the vein.';return}
+ const df=(wv[2]-p[2])-(wv[1]-p[1]);vein=df>5?'cool':df<-5?'warm':'neutral';wv=null;
+ $('wr').textContent=`Your vein looks ${vein==='cool'?'bluish or purple':vein==='warm'?'greenish':'a mix of blue and green'}, which points to a ${vein} undertone.`+(cheekU&&cheekU!==vein?` Your photo said ${cheekU}. Veins are hard to judge from a photo, so pick whichever palette you prefer.`:'');
+ colours()});
+
+/* ---------- Step 2: style ---------- */
+function style(){
+ $('shape').innerHTML=Object.keys(SH).map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${s===shape}">${SH[s].n}</button>`).join('');
+ $('ht').innerHTML=['petite','average','tall'].map(h=>`<button type="button" class="chip" data-h="${h}" aria-pressed="${h===hgt}">${cap(h)}</button>`).join('');
+ $('gen').innerHTML=[['women','Women'],['men','Men']].map(([k,l])=>`<button type="button" class="chip" data-gn="${k}" aria-pressed="${k===gen}">${l}</button>`).join('');
+ $('sz').innerHTML=(gen==='men'?['XS','S','M','L','XL','XXL']:['6','8','10','12','14','16','18']).map(s=>`<button type="button" class="chip" data-z="${s}" aria-pressed="${s===size}">${s}</button>`).join('');
+ $('items').innerHTML=(gen==='men'?ITEMSM:ITEMSW).map(i=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===sty}">${cap(i)}</button>`).join('');
+ const recs=[...(shape?SH[shape].r:[]),...HT[hgt]].filter((r,i,a)=>a.findIndex(x=>x[0]===r[0])===i);
+ $('rech').textContent=shape?`Picked for you · ${SH[shape].n.toLowerCase()}, ${hgt}`:'Picked for you · choose a shape for more';
+ $('rech').dataset.x='';$('recs').innerHTML=recs.map(r=>`<button type="button" class="rec" data-r="${r[0]}" aria-pressed="${r[0]===sty}">${garm(r[0],col&&col[1])}<b>${cap(r[0])}</b><span>${r[1]}</span></button>`).join('');
+ $('rech').textContent+=canTry()?' · on your photo (trousers and skirts show the colour up top)':'';previews();
+}
+
+/* ---------- Step 3: compare (no AI, no tokens) ---------- */
+const maxP=()=>+$('bud').value>=1000?0:Math.round($('bud').value*CUR[cty][1]);
+function looking(){
+ $('look').innerHTML=`${garm(sty,col&&col[1])}<div><span class="hint">You’re shopping for · ${gen==='men'?'Men':'Women'}</span><b>${esc(col?col[0]:'Any colour')} ${esc(sty||'clothes')}</b><span class="hint">${size?'Size '+size+' · ':''}<a href="#" data-go="2" style="color:var(--accent)">change</a></span></div>`;
+ $('cty').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');
+ {const u=und(),first=u?[...P[u].c,...P[u].x].map(c=>c[0]):[],all=[...new Set([...first,...Object.keys(HEX).map(k=>k[0].toUpperCase()+k.slice(1))])];
+ $('fcol').innerHTML=`<button type="button" class="chip" data-c="any" aria-pressed="${!col}">Any colour</button>`+all.map(n=>`<button type="button" class="chip cchip" data-c="${n}" aria-pressed="${!!col&&col[0]===n}"><i style="background:${HEX[n.toLowerCase()]}"></i>${n}</button>`).join('')}
+ renderMatch();renderGuide();accRender();$('loct').textContent=(city?city+', ':'')+({uk:'UK',es:'Spain',ro:'Romania'}[cty]);$('locc').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');if(document.activeElement!==$('city'))$('city').value=city;
+ previews();$('bv').textContent=maxP()?CUR[cty][0]+maxP():'Any price';$('tiers').innerHTML=[['all','All shops'],['aff','Affordable'],['high','High-end']].map(([k,l])=>`<button type="button" class="tier" data-tier="${k}" aria-pressed="${k===tier}">${l}</button>`).join('');$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],(maxP()?'under '+CUR[cty][0]+maxP():'any price'),tier!=='all'&&(tier==='high'?'high-end':'affordable'),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
+ $('flt').innerHTML=`<button type="button" class="chip" data-f="nd" aria-pressed="${nd}">Next-day only</button><button type="button" class="chip" data-f="sh" aria-pressed="${sh}">Include second-hand</button><button type="button" class="chip" data-f="sv" aria-pressed="${onlySaved}">♥ Saved${saved.size?' ('+saved.size+')':''}</button>`;
+}
+const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
+let DB=null,ITEMSET=new Set(),shown=8;const ACCSET=new Set(['hoop earrings','stud earrings','pendant necklace','pearl necklace','chain bracelet','ring','beret','bucket hat','wide-brim hat','beanie','tote bag','crossbody bag','shoulder bag','clutch','silk scarf','belt','sunglasses','leather strap watch','metal strap watch','leather belt','wallet','wool scarf','baseball cap','backpack','messenger bag','tie','cufflinks','signet ring']);
+const CURS={uk:'£',es:'€',ro:'lei '},HIGH=new Set(['Selfridges','Farfetch','Net-a-Porter','Reiss','Harrods','Mr Porter','Mytheresa']),isHigh=m=>HIGH.has(m);
+function query(p){
+ const words=toEnQ(p.q).split(/\s+/).filter(Boolean),syn=p.colour?[toEnC(p.colour).toLowerCase()]:null,g=(p.gen||gen)==='men'?'m':'w';
+ const q=words.join(' '),exact=ITEMSET.has(q),wantAcc=p.acc||ACCSET.has(q);
+ const rows=DB.filter(r=>r.country===p.country&&r.g===g&&(exact?r.item===q:words.every(w=>r.tok.includes(w)))&&(wantAcc?ACCSET.has(r.item):!ACCSET.has(r.item))&&(!syn||syn.some(c=>r.colour===c))&&(!p.max||r.price<=p.max)&&(!p.tier||p.tier==='all'||(p.tier==='high')===isHigh(r.merchant))&&(!p.nextday||r.next_day)&&(p.secondhand!==false||!r.second_hand));
+ const sc=r=>r.price+r.delivery_days*4,S={cheapest:(a,b)=>a.price-b.price,fastest:(a,b)=>a.delivery_days-b.delivery_days||a.price-b.price,best:(a,b)=>sc(a)-sc(b)};
+ const top=k=>[...rows].sort(S[k])[0]||null;
+ return{currency:CURS[p.country],total:rows.length,best:top('best'),cheapest:top('cheapest'),fastest:top('fastest'),results:[...rows].sort(S[p.sort]||S.best).slice(0,60)};
+}
+function find(p){const r=query(p),w=(p.q||'').trim().split(/\s+/);return(!r.total&&w.length>1)?{...query({...p,q:w.at(-1)}),broadened:w.at(-1)}:r}
+async function search(){
+ try{if(!DB){$('cnt').textContent='Loading products…';const a=await (await fetch('/products.json')).json();DB=a.map(([id,country,merchant,title,colour,price,days,sh,url,g,image,item])=>{item=item||title.toLowerCase();return{id:String(id),country,merchant,title,colour,price,delivery_days:days,next_day:days<=1,second_hand:!!sh,url,g,image,item,tok:item.split(/[\s,]+/)}});ITEMSET=new Set(DB.map(r=>r.item))}
+  accRender();data=find({q:sty||'',colour:col?col[0]:'',country:cty,max:maxP(),tier,nextday:nd,secondhand:sh,sort:tab});results()}
+ catch{$('list').innerHTML='<div class="empty">Products couldn’t load. Refresh the page to try again.</div>'}
+}
+const money=(c,p)=>c+(p%1?p.toFixed(2):p),fmt=p=>money(data.currency,p),dd=d=>d+(d===1?' day':' days');
+const card=(x,cur)=>`<div class="item"><span class="brandpill">${esc(x.merchant)}</span>${x.image?`<img class="thumb" src="${esc(x.image)}" alt="" loading="lazy">`:`<span class="thumb">${garm(x.item||x.title,HEX[x.colour])}</span>`}<div><h4>${esc(x.title)}</h4>${(STAG[x.item]||[]).length?`<p class="stags">${STAG[x.item].map(t=>`<span>${t}</span>`).join('')}</p>`:''}<p>${esc(x.merchant)}${isHigh(x.merchant)?' <span class="hi">High-end</span>':''} · ${dd(x.delivery_days)}${x.next_day?' <span class="tag g">Next-day</span>':''}${x.second_hand?' <span class="tag">Second-hand</span>':''}</p></div><div class="price"><button type="button" class="heart" data-h2="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="Save">${saved.has(x.id)?'♥':'♡'}</button><b title="Estimated price">≈${money(cur||data.currency,x.price)}</b><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer sponsored" aria-label="Search ${esc(x.merchant)} for ${esc(x.title)}">Shop</a></div></div>`;
+function results(){
+ $('tabs').innerHTML=[['best','Best'],['cheapest','Cheapest'],['fastest','Fastest']].map(([k,l])=>{const t=data[k];return`<button type="button" class="tab" data-t="${k}" aria-pressed="${k===tab}">${l}<b>${t?fmt(t.price):'–'}</b><span>${t?esc(t.merchant)+' · '+dd(t.delivery_days):'No results'}</span></button>`}).join('');
+ const sv=onlySaved?DB.filter(r=>saved.has(r.id)):null;
+ if(sv){$('cnt').textContent=sv.length?`${sv.length} saved item${sv.length>1?'s':''}`:'Nothing saved yet. Tap ♡ on any item to keep it here.';$('list').innerHTML=sv.map(x=>card(x,CURS[x.country])).join('');return}
+ $('cnt').textContent=data.broadened?`No exact matches for “${sty}”, so showing all ${data.broadened}. ${data.total} found.`:`${data.total} matches · prices are estimates`;
+ $('list').innerHTML=data.results.length?data.results.slice(0,shown).map(x=>card(x)).join('')+(data.results.length>shown?'<button type="button" class="chip" data-more="1" style="justify-self:center">Show more</button>':''):'<div class="empty">Nothing matches yet. Raise your max price, pick another colour, or turn off “Next-day only”.</div>';
+}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go]');if(!t)return;const d=t.dataset;
+ if(d.go){e.preventDefault();go(+d.go);return}
+ if(d.lang){setLang(d.lang);return}
+ if(d.acat!=null){acat=+d.acat;aitem=null;acol=null;accRender();return}
+ if(d.ai){if(d.ai==='*')aitem=null;else{aitem=d.ai;const ci=ACAT[gen].findIndex(c=>c[1].includes(d.ai));if(ci>=0)acat=ci;if(t.closest('#accrec'))$('s5').scrollIntoView({behavior:'smooth',block:'start'})}accRender();return}
+ if(d.acol){acol=d.acol==='*'?null:d.acol;accRender();return}
+ if(d.dir){dir=dir===d.dir?null:d.dir;saveG();looking();toast(curDir()?G3(curDir().n):'✓');return}
+ if(d.w3){words3=words3.includes(d.w3)?words3.filter(w=>w!==d.w3):[...words3,d.w3].slice(-3);saveG();renderGuide();return}
+ if(d.match){showMatch();return}
+ if(d.chat){openChat();return}
+ if(d.shop){const[cn,it]=d.shop.split('|');col=[cn,HEX[cn.toLowerCase()]];colSet=true;sty=it;onlySaved=false;shown=8;save();colours();style();looking();search();go(3);return}
+ if(d.hq){openChat();ask(lang==='en'?d.hq:t.lastChild.textContent.trim());return}
+ if(d.h2){saved.has(d.h2)?saved.delete(d.h2):saved.add(d.h2);toast(saved.has(d.h2)?'Saved to your list ♥':'Removed from your list');try{localStorage.setItem('ssh',JSON.stringify([...saved]))}catch{};t.setAttribute('aria-pressed',saved.has(d.h2));t.textContent=saved.has(d.h2)?'♥':'♡';$('hc').textContent=saved.size?' ('+saved.size+')':'';looking();if(onlySaved)results();return}
+ if(d.u){if(d.jump)setTimeout(()=>go(1),120);ovr=d.u==='face'?null:d.u==='wrist'?vein:d.u;usrc=d.u;save();celebrated=celebrated&&shown!==-1;colours(true);return}
+ if(d.c){col=d.c==='any'?null:[d.c,HEX[d.c.toLowerCase()]||'#ccc'];colSet=true;colours();if(!und()){style();looking();search()}return}
+ if(d.gn){if(gen!==d.gn){gen=d.gn;shape=null;sty=null;size=gen==='men'?'M':'10'}}else if(d.s){shape=shape===d.s?null:d.s}else if(d.h)hgt=d.h;else if(d.z)size=size===d.z?'':d.z;else if(d.r||d.i){sty=d.r||d.i;styleChosen();toast(`Nice pick! Finding ${(col?col[0].toLowerCase()+' ':'')+sty} deals…`);setTimeout(()=>go(3),350)}
+ else if(d.tier){tier=d.tier;toast(tier==='high'?'Showing high-end shops':tier==='aff'?'Showing affordable shops':'Showing all shops')}else if(d.k){cty=d.k;if(LANG_OF[cty]!==lang)setTimeout(()=>setLang(LANG_OF[cty]))}else if(d.f==='nd')nd=!nd;else if(d.f==='sh')sh=!sh;else if(d.f==='sv')onlySaved=!onlySaved;else if(d.more){shown+=8;results();return}else if(d.t){tab=d.t;onlySaved=false}else return;
+ shown=8;
+ save();style();looking();draw();search()});
+$('bud').addEventListener('input',()=>{looking();clearTimeout(timer);timer=setTimeout(search,250)});
+
+/* ---------- stylist pop-up (AI only when asked) ---------- */
+let convo=[],nudged=false;
+function styleChosen(){if(nudged||!$('pop').hidden)return;nudged=true;setTimeout(()=>{$('fab').hidden=false;$('nt').textContent=`Need ideas for the ${sty}? Ask me.`;$('nudge').hidden=false},1500)}
+setTimeout(()=>{if(!nudged&&$('pop').hidden){$('fab').hidden=false;$('nudge').hidden=false;nudged=true}},60000);
+$('nx').onclick=()=>$('nudge').hidden=true;
+const openChat=()=>{$('pop').hidden=false;$('fab').hidden=true;if(!convo.length&&!$('log').children.length)greet();$('askq').focus()};
+$('openb').onclick=openChat;$('nt').onclick=openChat;
+const closeChat=()=>{$('pop').hidden=true;$('fab').hidden=false;$('nudge').hidden=true;tts?.stop();if(listening)dict?.stop().catch(()=>{});$('openb').focus()};
+$('cls').onclick=closeChat;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)closeChat()});
+function greet(){
+ const c=col?col[0].toLowerCase():'',st=sty||'',place=city||{uk:'London',es:'Madrid',ro:'Bucharest'}[cty],cur=CUR[cty][0],m=gen==='men';
+ const qs=[c&&st?`Does ${/^[aeiou]/.test(c)?'an':'a'} ${c} ${st} suit me?`:c?`Does ${c} suit me?`:'Which colours suit me best?',
+  st?`What goes with a ${st}?`:`What’s one piece that would update my wardrobe?`,
+  `What should I wear in ${place} this weekend?`,
+  'Pack a carry-on for 4 days in Rome',
+  m?'Wedding guest outfit, smart but not stuffy':'Wedding guest outfit in my colours',
+  'Date night look for a chilly evening',
+  `Build me a capsule wardrobe under ${cur}${cty==='ro'?'900':'150'}`,
+  'Job interview outfit that feels like me',
+  'Which colours should I keep away from my face?'];
+ addMsg('a',`<p>Hey! ✨ ${col||sty?`I see you’re looking at ${st?'a ':''}<b>${esc(((c?c+' ':'')+(st||'')).trim()||'some options')}</b>. `:''}Ask me anything: trips and weather, outfits for an occasion, what suits you, or what to buy.</p><div class="chips" style="margin-top:10px">${qs.map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
+}
+const FU=['Make it cheaper','What shoes go with it?','Give me an evening version','What if it rains?','Swap in my best colours','Make it more casual','Add one statement piece','What bag goes with it?','Make it work for the office'];let fuN=0;
+function followUps(w){document.querySelectorAll('.fu').forEach(e=>e.remove());const d=document.createElement('div');d.className='chips fu';d.style.marginTop='10px';d.innerHTML=[0,1,2].map(i=>FU[(fuN+i)%FU.length]).map(q=>`<button type="button" class="chip" data-q="${q}">${q}</button>`).join('');fuN+=3;w.append(d)}
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b&&!busy)ask(lang==='en'?b.dataset.q:b.textContent.trim())});
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(b=>{const L=b.split('\n'),li=L.filter(l=>/^\s*[-•*] /.test(l));return li.length?L.filter(l=>!/^\s*[-•*] /.test(l)).map(l=>`<p>${l}</p>`).join('')+'<ul>'+li.map(l=>`<li>${l.replace(/^\s*[-•*] /,'')}</li>`).join('')+'</ul>':`<p>${b.replace(/\n/g,'<br>')}</p>`}).join('');
+function addMsg(who,html){const d=document.createElement('div');d.className='m '+who;d.innerHTML=html;$('log').append(d);$('log').scrollTop=1e9;return d}
+function profile(){return{undertone:und()||'neutral',size,country:cty,notes:[depth&&`skin depth ${depth}`,shape&&`body shape ${SH[shape].n}`,`shops ${gen}'s clothing`,curDir()&&`style direction: ${curDir().n.en}`,words3.length&&`style in three words: ${words3.join(', ')}`,city&&`lives in ${city}`,`height ${hgt}`,col&&`currently looking at colour ${col[0]}`,sty&&`currently looking at ${sty}`,!und()&&'undertone not chosen yet, so ask or suggest the photo step',lang!=='en'&&`IMPORTANT: reply in ${lang==='es'?'Spanish (Spain)':'Romanian'}`].filter(Boolean).join('; ')}}
+let busy=false;
+function system(){const u=und()||'neutral',p=P[u],pr=profile();return`You are StyleScan's personal stylist. Warm, fun, concise, practical. Today is ${new Date().toISOString().slice(0,10)}.
+Client undertone: ${u}. Best colours: ${p.c.map(c=>c[0]).join(', ')}. Keep these away from the face: ${p.a.map(c=>c[0]).join(', ')}.
+size ${size||'not given'}; shops in ${CUR[cty][2]}. ${pr.notes}.
+- Trips: you have no live forecast, so give typical weather for that place and month, say it is typical not a forecast, then a short day-by-day outfit plan and a packing list using a few palette colours that mix together.
+- To suggest something to buy, call search_products with a palette colour and a simple item, and mention the best one or two with store and approximate price (say "around"). Never invent products or prices.
+- Whether something suits them: judge against their palette in one or two sentences. You can't see them.
+- Under 150 words. Short lists are fine. Plain text, no headings.`}
+const tools=[{name:'search_products',description:'Search StyleScan listings by item and colour. Returns up to 3 items with price, store and delivery days.',inputSchema:{type:'object',properties:{q:{type:'string',description:'simple item e.g. trench coat'},colour:{type:'string',description:'a palette colour name'},max_price:{type:'number'}},required:['q']},
+ execute(i){if(pending&&pending.querySelector('.typing'))pending.innerHTML='<p class="hint">🔎 Checking the shops…</p>';const r=find({q:i.q,colour:i.colour||'',country:cty,max:i.max_price,sort:'best',secondhand:true});found.push(...r.results.slice(0,2).map(x=>({...x,currency:r.currency})));return r.results.slice(0,3).map(x=>({title:x.title,store:x.merchant,price:r.currency+x.price,delivery_days:x.delivery_days}))}}];
+let found=[],pending=null;
+function setLeft(n,lim){const el=$('qleft');el.hidden=false;el.textContent=n>0?`${n} of ${lim} AI questions left today`:'You’ve used today’s AI questions. Back tomorrow!';out=n<=0;$('askq').disabled=out;$('askf').querySelector('.go').disabled=out;$('askq').placeholder=out?'No questions left today':'Ask anything…'}
+let out=false;fetch('/api/quota').then(r=>r.json()).then(q=>setLeft(q.left,q.limit)).catch(()=>{});
+async function ask(text){
+ text=text.trim();if(!text||busy)return;if(out){addMsg('a','<p>You’ve used today’s AI questions. They reset tomorrow, and you can still browse colours, styles and prices.</p>');return}
+ busy=true;$('askf').querySelector('.go').disabled=true;convo.push({role:'user',content:text});addMsg('u','<span data-noi18n>'+esc(text)+'</span>');$('askq').value='';
+ const w=addMsg('a','<span class="typing" aria-label="Thinking"><span></span><span></span><span></span></span>');
+ try{const res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:convo.slice(-12),profile:{...profile(),gender:gen}})});
+  const r=await res.json();if(r.left!=null)setLeft(r.left,r.limit);if(!res.ok)convo.pop();else convo.push({role:'assistant',content:r.reply});
+  w.innerHTML=(res.ok?'<div data-noi18n>'+md(r.reply)+'</div>':md(r.reply))+(r.products||[]).slice(0,4).map(x=>card({...x,colour:x.colour,item:x.title},x.currency)).join('');if(res.ok){followUps(w);speak(r.reply)}}
+ catch{convo.pop();w.innerHTML='<p>I couldn’t reach the stylist. Check your connection and try again.</p>'}
+ busy=false;$('askf').querySelector('.go').disabled=out;$('log').scrollTop=1e9;
+}
+$('askf').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value)});
+{const ph=['Ask your stylist… e.g. what should I pack for Lisbon?','Rain in Manchester tomorrow, which jacket?','Festival in Madrid in July, what’s cool and cool?','Weekend in Rome, will I need a coat?','Job interview in Bucharest on Monday, what do I wear?'];let k=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const q=$('heroq');if(q&&!q.value&&document.activeElement!==q){k=(k+1)%ph.length;q.placeholder=ph[k]}},3500)}
+document.addEventListener('change',e=>{const o=e.target.dataset?.own;if(!o)return;e.target.checked?owned.add(o):owned.delete(o);saveG();renderGuide()});
+$('city').addEventListener('input',e=>{city=e.target.value.trim().slice(0,40);save();looking()});
+$('locok').addEventListener('click',()=>{$('locd').open=false;toast(`Shopping in ${CUR[cty][2]}${city?', '+city:''}`)});
+document.addEventListener('click',e=>{if($('locd').open&&!e.composedPath().includes($('locd')))$('locd').open=false});
+$('herof')?.addEventListener('submit',e=>{e.preventDefault();const v=$('heroq').value.trim();$('heroq').value='';openChat();if(v)ask(v)});
+
+/* ---------- voice: speak to it, hear it answer (browser speech) ---------- */
+let talk=false,listening=false;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const tts={stop(){window.speechSynthesis?.cancel()}};let dict=null;
+const setTalk=v=>{talk=v;$('spk').setAttribute('aria-pressed',v);if(!v)tts.stop()};
+$('spk').onclick=()=>setTalk(!talk);if(!window.speechSynthesis)$('spk').hidden=true;
+function speak(t){if(!talk||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\*\*|[#*_`•]/g,'').replace(/\n+/g,'. '));u.lang=navigator.language||'en-GB';speechSynthesis.speak(u)}
+if(!SR)$('mic').hidden=true;else{const rec=new SR();rec.lang=navigator.language||'en-GB';rec.interimResults=true;
+ rec.onresult=e=>{$('askq').value=[...e.results].map(r=>r[0].transcript).join('')};
+ rec.onend=()=>{listening=false;$('mic').classList.remove('on');if($('askq').value.trim())ask($('askq').value)};
+ rec.onerror=e=>{if(e.error==='not-allowed')addMsg('a','<p>I need permission to use your microphone. Allow it in your browser’s address bar, then tap the mic again.</p>')};
+ dict={stop:()=>Promise.resolve(rec.stop())};
+ $('mic').onclick=()=>{if(listening){rec.stop();return}tts.stop();setTalk(true);$('askq').value='';try{rec.start();listening=true;$('mic').classList.add('on')}catch{}}}
+if(!lang)lang=LANG_OF[cty]||'en';document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));MO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+colours();celebrated=false;style();looking();search();$('hc').textContent=saved.size?' ('+saved.size+')':'';
+
+tAll(document.body);
+</script>
+</body>
+</html>
