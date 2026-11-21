@@ -206,6 +206,12 @@ body{background:var(--bg)}
  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  .hero .start .btn{flex:1 1 40%}
 }
+.fin{width:100%;font-size:.78rem;color:var(--mute);margin-top:2px}.rule{margin:0;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:.86rem}.rule b{font-weight:600;margin-right:6px}
+.locd{position:relative}.locd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8rem;background:var(--bg);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.locd summary::-webkit-details-marker{display:none}.locd[open] summary{border-color:var(--ink)}
+.locp{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.12);z-index:12}
+.locp input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+@media (max-width:640px){.me{display:none}.locp{right:-8px}}
 </style>
 </head>
 <body>
@@ -214,12 +220,14 @@ body{background:var(--bg)}
 <header class="top"><div class="wrap">
  <a class="logo" href="#home" data-go="0">StyleScan</a>
  <nav class="nav" aria-label="Sections"><a href="#s1" data-go="1">Colours</a><a href="#s2" data-go="2">Style</a><a href="#s3" data-go="3">Shop</a><a href="#s3" data-go="3">Saved<span id="hc"></span></a></nav>
+ <details class="locd" id="locd"><summary aria-label="Your location"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="loct">United Kingdom</span></summary>
+  <div class="locp"><b>Where are you?</b><p class="hint">Sets the shops, prices and currency, and helps the stylist plan for your weather.</p><div class="chips" id="locc"></div><label class="hint" for="city">City (optional)</label><input id="city" placeholder="e.g. Manchester" autocomplete="address-level2"><button type="button" class="btn" id="locok">Done</button></div></details>
  <button type="button" class="me" id="me" data-go="1"><i id="mei"></i><span id="met">Find your colours</span></button>
 </div></header>
 
 <main>
 <div class="hero" id="home"><div class="wrap">
- <span class="sticker">✨ Free colour test</span>
+ <span class="sticker">Complimentary colour analysis</span>
  <h1>Wear the <span class="mark">colours</span> that work for you.</h1>
  <p>Find your palette, pick a style for your shape, and compare prices across the shops you already use.</p>
  <form class="ask-hero" id="herof"><input id="heroq" placeholder="Ask your stylist… e.g. what should I pack for Lisbon?" autocomplete="off" aria-label="Ask your stylist"><button class="round" type="submit" aria-label="Ask"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
@@ -333,13 +341,17 @@ function renderMatch(){
  const k=col[0].toLowerCase(),pr=PAIR[k]||[],O=OUT[gen],a=k.match(/^[aeiou]/)?'an':'a';
  const piece=(c,it)=>`<button type="button" class="piece" data-shop="${nm(c)}|${it}">${dot(c)}${nm(c)} ${it}</button>`;
  const kd=sty?kind(sty):null,slot=!kd?'top':kd==='coat'?'layer':kd==='trousers'||kd==='skirt'?'bottom':kd==='dress'?'dress':'top';
- const outfits=[['Everyday',0],['Smart',1],['Weekend',2]].map(([t,n])=>{const c1=pr[n*2%pr.length]||'navy',c2=pr[(n*2+1)%pr.length]||'camel';let parts;
+ const uu=und(),best=uu?P[uu].c.map(c=>c[0].toLowerCase()):[],bold=best.find(c=>c!==k&&!pr.includes(c)&&HEX[c])||pr[0]||'red';
+ const metal=uu==='cool'?'silver':uu==='warm'?'gold':'gold or silver',shoe={0:pr.includes('white')?'white trainers':'clean white trainers',1:['navy','black','grey'].some(c=>pr.includes(c))?'dark leather loafers':'tan leather loafers',2:'one bold shoe or bag'};
+ const finish=n=>`<span class="fin">Finish: ${metal} jewellery · ${shoe[n]}${n===1?' · a slim belt':''}</span>`;
+ const outfits=[['Classic',0],['Smart',1],['Bold twist',2]].map(([t,n])=>{const c1=n===2?bold:(pr[n*2%pr.length]||'navy'),c2=pr[(n*2+1)%pr.length]||'camel';let parts;
   if(slot==='dress')parts=[piece(k,sty),piece(c1,O.layer[n])];
   else{const mine=sty||O[slot][n],other=['top','bottom','layer'].filter(x=>x!==slot);parts=[piece(k,slot==='top'?mine:O.top[n]),'',''];
    parts={top:slot==='top'?piece(k,mine):piece(c1,O.top[n]),bottom:slot==='bottom'?piece(k,mine):piece(slot==='top'?c1:c2,O.bottom[n]),layer:slot==='layer'?piece(k,mine):piece(c2,O.layer[n])};parts=[parts.top,parts.bottom,parts.layer]}
-  return`<div class="outfit"><b>${t}</b>${parts.join('<span>+</span>')}</div>`}).join('');
+  return`<div class="outfit"><b>${t}</b>${parts.join('<span>+</span>')}${finish(n)}</div>`}).join('');
+ const RULES=['Keep the base simple and well cut, then let one accessory do the talking.','Choose one signature piece in your best colour and wear it often. That becomes your look.','Mix one classic outfit with one bolder twist each week, so your style grows.','Fewer, better pieces: good fabric in a shade that suits you beats any trend.','Make it yours: a rolled sleeve, a tucked hem or a scarf turns basics into your style.','Wear it like you mean it. Confidence finishes every outfit.'],rule=RULES[(k.length+(sty||'').length)%RULES.length];
  $('match').hidden=false;
- $('match').innerHTML=`<h4>${dot(k)}${sty?`How to wear your ${k} ${sty}`:`What goes with ${k}?`}</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="hint">Tap a piece to shop it.</p>`;
+ $('match').innerHTML=`<h4>${dot(k)}${sty?`How to wear your ${k} ${sty}`:`What goes with ${k}?`}</h4><div class="chips">${pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('')}</div><div class="outfits">${outfits}</div><p class="rule"><b>Style rule</b> ${rule}</p><p class="hint">Tap a piece to shop it.</p>`;
  $('match2').innerHTML=`<span>Pairs well with ${k}:</span>`+pr.map(c=>`<button type="button" class="chip cchip" data-c="${nm(c)}"><i style="background:${HEX[c]}"></i>${nm(c)}</button>`).join('');
 }
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.style.animation='none';e.offsetHeight;e.style.animation='';clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
@@ -403,10 +415,10 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 let colSet=false,usrc=null,onlySaved=false,img=null,sel=null,cheekU=null,vein=null,ovr=null,depth=null,col=null,shape=null,hgt='average',sty=null,size='10',cty='uk',nd=false,sh=true,tab='best',data=null,timer;
-const und=()=>ovr||cheekU;
-try{const s=JSON.parse(localStorage.getItem('ss')||'{}');({ovr=null,shape=null,hgt='average',size='10',cty='uk',gen='women'}=s)}catch{}
+const und=()=>ovr||cheekU;let city='';
+try{const s=JSON.parse(localStorage.getItem('ss')||'{}');({ovr=null,shape=null,hgt='average',size='10',cty='uk',gen='women',city=''}=s)}catch{}
 if(shape&&!SH[shape])shape=null;if(gen==='men'&&/^\d/.test(size))size='M';
-const save=()=>{try{localStorage.setItem('ss',JSON.stringify({ovr,shape,hgt,size,cty,gen}))}catch{}};
+const save=()=>{try{localStorage.setItem('ss',JSON.stringify({ovr,shape,hgt,size,cty,gen,city}))}catch{}};
 
 /* ---------- Step 1: colours ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');
@@ -465,7 +477,8 @@ function looking(){
  $('cty').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');
  {const u=und(),first=u?[...P[u].c,...P[u].x].map(c=>c[0]):[],all=[...new Set([...first,...Object.keys(HEX).map(k=>k[0].toUpperCase()+k.slice(1))])];
  $('fcol').innerHTML=`<button type="button" class="chip" data-c="any" aria-pressed="${!col}">Any colour</button>`+all.map(n=>`<button type="button" class="chip cchip" data-c="${n}" aria-pressed="${!!col&&col[0]===n}"><i style="background:${HEX[n.toLowerCase()]}"></i>${n}</button>`).join('')}
- renderMatch();previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
+ renderMatch();$('loct').textContent=(city?city+', ':'')+({uk:'UK',es:'Spain',ro:'Romania'}[cty]);$('locc').innerHTML=Object.keys(CUR).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cty}">${CUR[k][2]}</button>`).join('');if(document.activeElement!==$('city'))$('city').value=city;
+ previews();$('bv').textContent=CUR[cty][0]+maxP();$('fsum').textContent=[col?col[0]:'Any colour',CUR[cty][2],'under '+CUR[cty][0]+maxP(),nd&&'next-day',!sh&&'new only',onlySaved&&'saved'].filter(Boolean).join(' · ');
  $('flt').innerHTML=`<button type="button" class="chip" data-f="nd" aria-pressed="${nd}">Next-day only</button><button type="button" class="chip" data-f="sh" aria-pressed="${sh}">Include second-hand</button><button type="button" class="chip" data-f="sv" aria-pressed="${onlySaved}">♥ Saved${saved.size?' ('+saved.size+')':''}</button>`;
 }
 const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
@@ -521,10 +534,10 @@ $('openb').onclick=openChat;$('nt').onclick=openChat;
 const closeChat=()=>{$('pop').hidden=true;$('fab').hidden=false;$('nudge').hidden=true;tts?.stop();if(listening)dict?.stop().catch(()=>{});$('openb').focus()};
 $('cls').onclick=closeChat;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)closeChat()});
 function greet(){
- const c=col?col[0].toLowerCase():'',st=sty||'',city={uk:'London',es:'Madrid',ro:'Bucharest'}[cty],cur=CUR[cty][0],m=gen==='men';
+ const c=col?col[0].toLowerCase():'',st=sty||'',place=city||{uk:'London',es:'Madrid',ro:'Bucharest'}[cty],cur=CUR[cty][0],m=gen==='men';
  const qs=[c&&st?`Does ${/^[aeiou]/.test(c)?'an':'a'} ${c} ${st} suit me?`:c?`Does ${c} suit me?`:'Which colours suit me best?',
   st?`What goes with a ${st}?`:`What’s one piece that would update my wardrobe?`,
-  `What should I wear in ${city} this weekend?`,
+  `What should I wear in ${place} this weekend?`,
   'Pack a carry-on for 4 days in Rome',
   m?'Wedding guest outfit, smart but not stuffy':'Wedding guest outfit in my colours',
   'Date night look for a chilly evening',
@@ -538,7 +551,7 @@ function followUps(w){document.querySelectorAll('.fu').forEach(e=>e.remove());co
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b&&!busy)ask(b.dataset.q)});
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(b=>{const L=b.split('\n'),li=L.filter(l=>/^\s*[-•*] /.test(l));return li.length?L.filter(l=>!/^\s*[-•*] /.test(l)).map(l=>`<p>${l}</p>`).join('')+'<ul>'+li.map(l=>`<li>${l.replace(/^\s*[-•*] /,'')}</li>`).join('')+'</ul>':`<p>${b.replace(/\n/g,'<br>')}</p>`}).join('');
 function addMsg(who,html){const d=document.createElement('div');d.className='m '+who;d.innerHTML=html;$('log').append(d);$('log').scrollTop=1e9;return d}
-function profile(){return{undertone:und()||'neutral',size,country:cty,notes:[depth&&`skin depth ${depth}`,shape&&`body shape ${SH[shape].n}`,`shops ${gen}'s clothing`,`height ${hgt}`,col&&`currently looking at colour ${col[0]}`,sty&&`currently looking at ${sty}`,!und()&&'undertone not chosen yet, so ask or suggest the photo step'].filter(Boolean).join('; ')}}
+function profile(){return{undertone:und()||'neutral',size,country:cty,notes:[depth&&`skin depth ${depth}`,shape&&`body shape ${SH[shape].n}`,`shops ${gen}'s clothing`,city&&`lives in ${city}`,`height ${hgt}`,col&&`currently looking at colour ${col[0]}`,sty&&`currently looking at ${sty}`,!und()&&'undertone not chosen yet, so ask or suggest the photo step'].filter(Boolean).join('; ')}}
 let busy=false;
 function system(){const u=und()||'neutral',p=P[u],pr=profile();return`You are StyleScan's personal stylist. Warm, fun, concise, practical. Today is ${new Date().toISOString().slice(0,10)}.
 Client undertone: ${u}. Best colours: ${p.c.map(c=>c[0]).join(', ')}. Keep these away from the face: ${p.a.map(c=>c[0]).join(', ')}.
@@ -565,6 +578,9 @@ async function ask(text){
 $('askf').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value)});
 {const ph=['Ask your stylist… e.g. what should I pack for Lisbon?','Rain in Manchester tomorrow, which jacket?','Festival in Madrid in July, what’s cool and cool?','Weekend in Rome, will I need a coat?','Job interview in Bucharest on Monday, what do I wear?'];let k=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const q=$('heroq');if(q&&!q.value&&document.activeElement!==q){k=(k+1)%ph.length;q.placeholder=ph[k]}},3500)}
+$('city').addEventListener('input',e=>{city=e.target.value.trim().slice(0,40);save();looking()});
+$('locok').addEventListener('click',()=>{$('locd').open=false;toast(`Shopping in ${CUR[cty][2]}${city?', '+city:''}`)});
+document.addEventListener('click',e=>{if($('locd').open&&!e.composedPath().includes($('locd')))$('locd').open=false});
 $('herof')?.addEventListener('submit',e=>{e.preventDefault();const v=$('heroq').value.trim();$('heroq').value='';openChat();if(v)ask(v)});
 
 /* ---------- voice: speak to it, hear it answer (browser speech) ---------- */
