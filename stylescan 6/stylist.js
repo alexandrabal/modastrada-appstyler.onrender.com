@@ -8,7 +8,7 @@ const PAL = {
 const TOOLS = [
   { name: 'get_weather', description: 'Daily forecast for a city: min/max °C, rain chance and conditions. Works up to 16 days ahead; for later dates, say you are estimating from the season.',
     input_schema: { type: 'object', properties: { city: { type: 'string' }, start_date: { type: 'string', description: 'YYYY-MM-DD' }, days: { type: 'integer', minimum: 1, maximum: 16 } }, required: ['city'] } },
-  { name: 'search_products', description: 'Search StyleScan store listings. Use a palette colour name and a simple item (e.g. "trench coat", "knit jumper").',
+  { name: 'search_products', description: 'Search StyleScan store listings. Always use English: a palette colour name and a simple item (e.g. "trench coat", "jumper"), even when replying in another language.',
     input_schema: { type: 'object', properties: { q: { type: 'string' }, colour: { type: 'string' }, max_price: { type: 'number' } }, required: ['q'] } },
 ];
 
