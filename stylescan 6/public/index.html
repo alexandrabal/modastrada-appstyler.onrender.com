@@ -320,7 +320,7 @@ function panel(){const P1=$('panel');let h='';
 `+nextBtn('Next: plans & style')}
  if(SN()==='Plans & style'){h=`<p class="kick">Step ${S.step} of ${LAST} · Your plans</p><h1>What are you up to, and how do you like to look?</h1><p class="lead">Your plans set the practical side; your style sets the look. We mix the two, so Parisian chic for a hike still makes sense.</p>
   <div class="chips" style="margin-bottom:6px">${[['women','Women'],['men','Men']].map(([k,l])=>`<button type="button" class="chip" data-gen="${k}" aria-pressed="${S.gen===k}">${l}</button>`).join('')}</div>
-  <h3>1 · Your plans <span class="hint" style="font-weight:400">(up to three)</span></h3>
+  <h3>1 · Your plans <span class="hint" style="font-weight:400">(pick as many as you like)</span></h3>
   <div class="cards">${ACTS.map(([id,e,n,d])=>`<button type="button" class="card" data-act="${id}" aria-pressed="${S.acts.includes(id)}"><span class="em">${e}</span><b>${n}</b><span>${d}</span></button>`).join('')}</div>
   ${S.acts.length?`<p class="hint" style="margin-top:12px">Your plans: ${S.acts.map(a=>ACTS.find(x=>x[0]===a)[2]).join(' · ')}</p>`:''}`}
  if(SN()==='Colours'){const pal=S.und?P[S.und]:null;
@@ -394,7 +394,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.go){if(d.go==='back')S.step=Math.max(1,S.step-1);else if(S.step===LAST){shop();return}else{if(SN()==='Colours'&&!S.und){S.und='neutral'}if(SN()==='Colours'&&!S.col)S.col=P[S.und].c[0][0];S.step++}panel();scrollTo({top:0,behavior:'smooth'});return}
  if(d.date||d.day){S.date=d.date||d.day;if(S.fc&&applyDay()){panel();return}if(S.wxinfo&&S.wxinfo.place===S.city){S.wxinfo=null;panel();checkWeather();return}}else if(d.wx){S.wx=d.wx;S.acc=null;if(S.wxinfo)S.wxinfo.place=null}else if(d.und){S.und=d.und;S.col=P[d.und].c[0][0];S.acc=null;S.over={}}else if(d.col){S.col=d.col;S.over={}}
  else if(d.gen){if(S.gen!==d.gen){S.gen=d.gen;S.dir=null;S.dirs=[];S.acc=null;S.over={}}}else if(d.dir){S.dirs=S.dirs.includes(d.dir)?S.dirs.filter(x=>x!==d.dir):[...S.dirs,d.dir].slice(-3);S.dir=S.dirs.includes(S.dir)?S.dir:(S.dirs.includes(d.dir)?d.dir:S.dirs[0]||null);S.acc=null;S.over={}}
- else if(d.act){S.acts=S.acts.includes(d.act)?S.acts.filter(x=>x!==d.act):[...S.acts,d.act].slice(-3);S.ai=Math.max(0,S.acts.indexOf(d.act));S.acc=null;S.over={}}else if(d.ai!=null){S.ai=+d.ai;S.acc=null;S.over={}}
+ else if(d.act){S.acts=S.acts.includes(d.act)?S.acts.filter(x=>x!==d.act):[...S.acts,d.act];S.ai=Math.max(0,S.acts.indexOf(d.act));S.acc=null;S.over={}}else if(d.ai!=null){S.ai=+d.ai;S.acc=null;S.over={}}
  else if(d.shuffle){S.n++;S.over={}}else if(d.more){S.n=(Math.floor(S.n/ideaN)+1)*ideaN;S.over={}}else if(d.pick!=null){S.n=+d.pick;if(d.pdir&&d.pdir!==S.dir){S.dir=d.pdir;S.acc=null}S.over={}}else if(d.goOpt){S.step=STEPS.findIndex(x=>x[0]==='Options')+1;panel();return}else if(d.slot){S.over[d.slot]={c:d.sc}}
  else if(d.acc){acc()[d.acc]=d.v}else if(d.bagc){acc().bagc=d.bagc}else if(d.extra){const a=acc();a.extra=a.extra.includes(d.extra)?a.extra.filter(x=>x!==d.extra):[...a.extra,d.extra]}
  else if(d.tier){S.tier=d.tier;save();shop();return}else return;
