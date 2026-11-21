@@ -1,0 +1,4 @@
+[
+  { "feed": "awin-asos-uk", "country": "uk", "url": "https://productdata.awin.com/datafeed/download/apikey/YOUR_AWIN_KEY/fid/FEED_ID/format/csv/language/en/delimiter/%2C/compression/none/", "nextDay": ["ASOS"] },
+  { "feed": "awin-mango-es", "country": "es", "url": "https://productdata.awin.com/datafeed/download/apikey/YOUR_AWIN_KEY/fid/FEED_ID/format/csv/", "nextDay": [] }
+]

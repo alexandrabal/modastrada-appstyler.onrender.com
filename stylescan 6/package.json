@@ -1,0 +1,11 @@
+{
+  "name": "stylescan",
+  "version": "1.0.0",
+  "description": "Compare clothes in your best colours across stores.",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "import": "node scripts/import.js"
+  }
+}
