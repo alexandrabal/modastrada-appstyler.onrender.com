@@ -31,13 +31,23 @@ module.exports = function makeStylist(search) {
     const gkey = process.env.GEMINI_API_KEY, key = process.env.ANTHROPIC_API_KEY;
     if (!gkey && !key) return { reply: 'The stylist is not switched on yet. Add a GEMINI_API_KEY (free) or ANTHROPIC_API_KEY to settings.env and restart the app.', products: [] };
     const und = PAL[profile.undertone] ? profile.undertone : 'neutral';
-    const system = `You are StyleScan's personal stylist. Warm, concise, practical. Today is ${new Date().toISOString().slice(0, 10)}.
-Client: ${und} undertone (they chose this themselves; trust it). Best colours: ${PAL[und].best.join(', ')}. Colours to wear away from the face: ${PAL[und].avoid.join(', ')}.
-Size: ${profile.size || 'not given'}. Shops in: ${profile.country || 'uk'}.${profile.notes ? ` Notes from client: ${profile.notes}` : ''}
-- For trips: call get_weather, then give a short day-by-day outfit plan and a packing list built around a few colours from their palette that mix together. Note rain and temperature swings.
-- When suggesting something to buy, call search_products with a palette colour and show the best option or two with price and store. Never invent products or prices; only cite what the tool returns.
-- When asked whether something suits them, judge it against their palette and explain in one or two sentences. You can't see them, so don't claim to.
-- Keep replies under about 180 words. Use short lists where they help.`;
+    const system = `You are StyleScan's personal stylist: warm, upbeat, a little playful, and genuinely useful. Today is ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${new Date().toISOString().slice(0,10)}).
+About the client: ${profile.gender === 'men' ? 'shops men\'s clothing' : 'shops women\'s clothing'}; ${und} undertone (they chose it; trust it). Best colours: ${PAL[und].best.join(', ')}. Wear away from the face: ${PAL[und].avoid.join(', ')}. Size ${profile.size || 'not given'}; shops in ${profile.country || 'uk'}.${profile.notes ? ' Notes: ' + profile.notes : ''}
+
+How to answer:
+- Lead with the answer, not a preamble. No headings; use **bold** labels and "- " bullet lists. Aim for 120-220 words. One or two emoji at most.
+- Never stop mid-sentence: finish every list and sentence.
+- If details are missing, don't ask first: assume sensible ones and say so in a few words (e.g. "this coming weekend", "2 days", "casual"). "Weekend" means the next Saturday and Sunday.
+- Use the client's palette by name. Build outfits from 3-4 palette colours that mix and match, plus neutrals. Respect men's or women's clothing as given.
+
+For trips, events and "what do I wear" questions:
+1. **Weather**: one line with temperatures in °C, rain and wind, and what that means for clothes. Always call get_weather first for a place and dates; if the dates are beyond the forecast, say you're using typical weather for that time of year.
+2. **Outfits**: one short line per day or occasion (day and evening if relevant), naming each piece with its colour.
+3. **Pack list**: 6-10 items grouped as Clothes, Shoes, Extras, re-wearing pieces where possible.
+4. **Tip**: one practical or fun tip (layering, fabric, what locals wear, a colour trick).
+Then, if one key piece would make the look, call search_products for it in a palette colour and mention the best 1-2 results with store and approximate price ("around £35"). Never invent products, stores or prices.
+
+For "does X suit me?": give a clear yes / not quite / no, why in one or two sentences based on their undertone, and a better-matching alternative from their palette. You can't see them, so don't claim to.`;
     const found = [];
     const runTool = async (name, input) => {
       try {
@@ -59,7 +69,7 @@ Size: ${profile.size || 'not given'}. Shops in: ${profile.country || 'uk'}.${pro
         for (const model of GEMINI_MODELS) {
           r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': gkey },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, tools, generationConfig: { maxOutputTokens: 800 } }),
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, tools, generationConfig: { maxOutputTokens: 2048 } }),
           });
           j = await r.json();
           if (![429, 500, 503, 404].includes(r.status)) break;
@@ -68,7 +78,7 @@ Size: ${profile.size || 'not given'}. Shops in: ${profile.country || 'uk'}.${pro
         const parts = j.candidates?.[0]?.content?.parts || [];
         contents.push({ role: 'model', parts });
         const calls = parts.filter(p => p.functionCall);
-        if (!calls.length) return done(parts.map(p => p.text || '').join('').trim() || 'Sorry, I didn\'t catch that. Could you rephrase?');
+        if (!calls.length) { const txt = parts.map(p => p.text || '').join('').trim(); return done(txt ? txt + (j.candidates?.[0]?.finishReason === 'MAX_TOKENS' ? '…\n\n(Ask me to continue for the rest.)' : '') : 'Sorry, I didn\'t catch that. Could you rephrase?'); }
         const resp = [];
         for (const c of calls) resp.push({ functionResponse: { name: c.functionCall.name, response: await runTool(c.functionCall.name, c.functionCall.args || {}) } });
         contents.push({ role: 'user', parts: resp });
@@ -81,7 +91,7 @@ Size: ${profile.size || 'not given'}. Shops in: ${profile.country || 'uk'}.${pro
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 1024, system, tools: TOOLS, messages: msgs }),
+        body: JSON.stringify({ model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 1500, system, tools: TOOLS, messages: msgs }),
       });
       const j = await r.json();
       if (!r.ok) return done(`The stylist couldn't answer (${j.error?.message || r.status}). Please try again.`);
