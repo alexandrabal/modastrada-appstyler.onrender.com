@@ -29,7 +29,7 @@ async function getWeather({ city, start_date, days = 7 }) {
 module.exports = function makeStylist(search) {
   return async function chat({ messages, profile = {} }) {
     const gkey = process.env.GEMINI_API_KEY, key = process.env.ANTHROPIC_API_KEY;
-    if (!gkey && !key) return { reply: 'The stylist is not switched on yet. Add a GEMINI_API_KEY (free) or ANTHROPIC_API_KEY to settings.env and restart the app.', products: [] };
+    if (!gkey && !key) return { reply: 'The stylist is not switched on yet. Add a GEMINI_API_KEY (free) or ANTHROPIC_API_KEY to settings.env and restart the app.', products: [], failed: true };
     const und = PAL[profile.undertone] ? profile.undertone : 'neutral';
     const system = `You are StyleScan's personal stylist: warm, upbeat, a little playful, and genuinely useful. Today is ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${new Date().toISOString().slice(0,10)}).
 About the client: ${profile.gender === 'men' ? 'shops men\'s clothing' : 'shops women\'s clothing'}; ${und} undertone (they chose it; trust it). Best colours: ${PAL[und].best.join(', ')}. Wear away from the face: ${PAL[und].avoid.join(', ')}. Size ${profile.size || 'not given'}; shops in ${profile.country || 'uk'}.${profile.notes ? ' Notes: ' + profile.notes : ''}
@@ -74,7 +74,7 @@ For "does X suit me?": give a clear yes / not quite / no, why in one or two sent
           j = await r.json();
           if (![429, 500, 503, 404].includes(r.status)) break;
         }
-        if (!r.ok) return done(r.status === 429 ? 'The free AI models are busy or at their daily limit. Please try again in a few minutes.' : `The stylist couldn't answer (${j.error?.message || r.status}). Please try again.`);
+        if (!r.ok) return Object.assign(done(r.status === 429 ? 'The free AI models are busy or at their daily limit. Please try again in a few minutes.' : `The stylist couldn't answer (${j.error?.message || r.status}). Please try again.`), { failed: true });
         const parts = j.candidates?.[0]?.content?.parts || [];
         contents.push({ role: 'model', parts });
         const calls = parts.filter(p => p.functionCall);
@@ -94,7 +94,7 @@ For "does X suit me?": give a clear yes / not quite / no, why in one or two sent
         body: JSON.stringify({ model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 1500, system, tools: TOOLS, messages: msgs }),
       });
       const j = await r.json();
-      if (!r.ok) return done(`The stylist couldn't answer (${j.error?.message || r.status}). Please try again.`);
+      if (!r.ok) return Object.assign(done(`The stylist couldn't answer (${j.error?.message || r.status}). Please try again.`), { failed: true });
       msgs.push({ role: 'assistant', content: j.content });
       if (j.stop_reason !== 'tool_use') return done(j.content.filter(c => c.type === 'text').map(c => c.text).join('\n'));
       const results = [];

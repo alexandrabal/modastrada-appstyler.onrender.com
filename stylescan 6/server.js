@@ -36,7 +36,13 @@ function searchOnce(p) {
 }
 
 const chat = require('./stylist')(search);
-const quota = new Map(), CHAT_LIMIT = +process.env.CHAT_LIMIT || 20;
+// AI question limit per visitor (IP address) per day. Stored in the database so restarts don't reset it.
+const CHAT_LIMIT = +process.env.CHAT_LIMIT || 10;
+db.exec('CREATE TABLE IF NOT EXISTS chat_quota (ip TEXT, day TEXT, n INTEGER, PRIMARY KEY (ip, day))');
+const clientIp = req => (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+const today = () => new Date().toISOString().slice(0, 10);
+const used = ip => db.prepare('SELECT n FROM chat_quota WHERE ip = ? AND day = ?').get(ip, today())?.n || 0;
+const bump = (ip, d) => db.prepare('INSERT INTO chat_quota (ip, day, n) VALUES (?, ?, ?) ON CONFLICT(ip, day) DO UPDATE SET n = MAX(0, n + ?)').run(ip, today(), Math.max(0, d), d);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
@@ -62,15 +68,16 @@ http.createServer((req, res) => {
     return send(res, 200, zlib.gunzipSync(gz));
   }
   if (u.pathname === '/api/search') return send(res, 200, JSON.stringify(search(Object.fromEntries(u.searchParams))));
+  if (u.pathname === '/api/quota') return send(res, 200, JSON.stringify({ left: Math.max(0, CHAT_LIMIT - used(clientIp(req))), limit: CHAT_LIMIT }));
   if (u.pathname === '/api/chat' && req.method === 'POST') {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress, day = new Date().toDateString();
-    const q = quota.get(ip); if (!q || q.day !== day) quota.set(ip, { day, n: 0 });
-    if (++quota.get(ip).n > CHAT_LIMIT) return send(res, 429, JSON.stringify({ reply: `You've reached today's limit of ${CHAT_LIMIT} stylist messages. You can still browse and compare prices.`, products: [] }));
+    const ip = clientIp(req);
+    if (used(ip) >= CHAT_LIMIT) return send(res, 429, JSON.stringify({ reply: `You've used your ${CHAT_LIMIT} stylist questions for today. They reset tomorrow, and you can still browse colours, styles and prices.`, products: [], left: 0, limit: CHAT_LIMIT }));
+    bump(ip, 1);
     let body = '';
     req.on('data', c => { body += c; if (body.length > 1e5) req.destroy(); });
     req.on('end', async () => {
-      try { send(res, 200, JSON.stringify(await chat(JSON.parse(body)))); }
-      catch (e) { send(res, 500, JSON.stringify({ reply: 'Something went wrong. Please try again.', products: [] })); }
+      try { const r = await chat(JSON.parse(body)); if (r.failed) bump(ip, -1); send(res, 200, JSON.stringify({ ...r, left: Math.max(0, CHAT_LIMIT - used(ip)), limit: CHAT_LIMIT })); }
+      catch (e) { bump(ip, -1); send(res, 500, JSON.stringify({ reply: 'Something went wrong. Please try again.', products: [] })); }
     });
     return;
   }

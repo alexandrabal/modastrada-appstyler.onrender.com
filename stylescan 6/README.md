@@ -31,7 +31,7 @@ The stylist knows the shopper's undertone, palette, size and country, checks the
 1. **Colours**: upload a selfie and tap the cheek (or pick Warm / Cool / Neutral). Shows a colour "vibe", best colours, colours to skip, a colour preview on the photo, and an optional wrist vein check. Photos never leave the phone.
 2. **Style**: Women / Men, body shape, height and size give recommended styles.
 3. **Shop**: Best / Cheapest / Fastest for that colour and style, max price, next-day and second-hand filters, hearts to save items. No AI is used here, so it costs nothing.
-4. **Stylist pop-up**: appears after a style is picked. Mic to speak, "Voice" to hear answers (Chrome, Edge, Safari). Uses live weather for trips. 20 messages per visitor per day (`CHAT_LIMIT`).
+4. **Stylist pop-up**: appears after a style is picked. Mic to speak, "Voice" to hear answers (Chrome, Edge, Safari). Uses live weather for trips. 10 AI questions per visitor (IP) per day, kept in the database (`CHAT_LIMIT`, default 10).
 
 It can be added to a phone's home screen like an app (browser menu → Add to Home Screen).
 
