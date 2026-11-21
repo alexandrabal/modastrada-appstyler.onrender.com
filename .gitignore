@@ -1,0 +1,7 @@
+# Secrets and local data: never commit
+settings.env
+.env
+feeds.json
+*.db
+node_modules/
+.DS_Store
