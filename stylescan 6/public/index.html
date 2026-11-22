@@ -197,6 +197,24 @@ h3 .hint{letter-spacing:.06em;text-transform:none;color:var(--mute)}
 .fab1,.fab2{position:absolute;z-index:0;transform:rotate(var(--r))}.fab1{width:24%;height:40%;left:-6%;bottom:-8%;background:#1c1c1c;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
 .fab2{width:22%;height:30%;right:-4%;top:-6%;background:#bba98c;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px)}
 @media (prefers-reduced-motion: reduce){.mb{transition:none}}
+.jny{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:j;position:relative}
+.jny::before{content:"";position:absolute;left:0;right:0;top:31px;height:1px;background:linear-gradient(90deg,var(--acc),#cfc6b6 60%,transparent)}
+.jny li{counter-increment:j;display:grid;gap:4px;align-content:start;font-size:.8rem;line-height:1.35;position:relative;padding-right:12px}
+.jny li::after{content:"";position:absolute;top:26px;left:0;width:11px;height:11px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px #e8e0d3}
+.jny li{padding-top:36px}
+.jny li::before{content:"0" counter(j);position:absolute;top:0;left:0;line-height:1;font-family:var(--disp);font-size:1.05rem;color:var(--acc)}
+.jny b{font-family:var(--disp);font-weight:400;font-size:1.02rem;letter-spacing:-.005em;line-height:1.15}.jny span{color:#4f4a42;font-size:.76rem}
+@media (max-width:760px){.jny{grid-template-columns:1fr;gap:16px}.jny::before{display:none}.jny li{padding-top:0;padding-left:34px}.jny li::before{top:2px}.jny li::after{top:6px;left:0}}
+.tp::before{content:"";position:absolute;top:-9px;right:14%;width:58px;height:19px;background:rgba(228,206,150,.72);transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:3;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.tp2::before{left:12%;right:auto;top:-8px;transform:rotate(5deg);background:rgba(190,220,205,.7)}
+.stamp{position:absolute;left:10px;bottom:-12px;background:#fbf9f5;z-index:4;font-family:var(--sans);font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:#a33c3c;border:1.5px solid #a33c3c;padding:3px 6px;transform:rotate(-8deg);opacity:.85;border-radius:3px}
+.scrawl{position:absolute;z-index:4;left:8px;bottom:10px;font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:.82rem;line-height:1.1;white-space:nowrap;color:#fff;background:rgba(20,18,15,.55);padding:3px 7px;max-width:calc(100% - 16px);overflow:hidden;transform:rotate(-3deg);border-radius:2px}
+.sc2{color:#fff}.sc3{left:auto;right:8px;top:auto;bottom:auto;transform:rotate(3deg);color:#2b2a26;background:rgba(255,250,235,.9)}.sc4{background:rgba(255,250,235,.9);color:#2b2a26;bottom:auto;top:8px}
+.ring{position:absolute;width:86px;height:86px;border-radius:50%;border:5px solid rgba(120,80,40,.18);right:-14px;bottom:-16px;z-index:0;filter:blur(.3px)}
+.mb.tp{overflow:visible}
+.mb.flat .fl,.mb.sheet{position:relative}
+.board .mb .fg{position:relative}
+.ph .fg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.18),transparent 55%),linear-gradient(135deg,transparent 60%,rgba(60,30,10,.12));pointer-events:none}
 </style>
 
 <div class="bar">Free personal styling · Prices compared across shops</div>
@@ -437,14 +455,21 @@ function heroHTML(){const ic=(it,c)=>`<svg viewBox="0 0 100 100" aria-hidden="tr
   f4=snap({gen:'women',wx:'rainy',acts:['sight'],dir:'minimal',dirs:['minimal'],und:'neutral',col:'Black',depth:'deep'});
  return`<div class="hwrap"><div class="htext"><p class="kick">The StyleScan edit</p><h1 class="hh">Discover your style. Know what suits you. Dress with confidence.</h1>
   <p class="lead">StyleScan helps you discover your personal style, explore your colours, build outfits for the weather and your plans, and find each piece across the shops you love.</p>
-  <div class="nav" style="margin-top:18px"><button type="button" class="btn" data-start="1">Start styling</button></div></div>
+  <ol class="jny" aria-label="How StyleScan works">
+   <li><b>Discover your style</b><span>Plans and taste, in a few taps.</span></li>
+   <li><b>Find your colours</b><span>Your palette, from a selfie or a quiz.</span></li>
+   <li><b>Get your profile</b><span>Looks that suit you and the weather.</span></li>
+   <li><b>Build your wardrobe</b><span>Outfits, piece by piece.</span></li>
+   <li><b>Shop your style</b><span>Each piece across the shops you love.</span></li>
+  </ol>
+  <div class="nav" style="margin-top:16px"><button type="button" class="btn" data-start="1">Start styling</button></div></div>
   <div class="board" aria-hidden="true">
-   <div class="mb sheet" style="--r:-4deg"><p class="sh">StyleScan · Paris</p><p class="st">The wardrobe guide</p>${row('Coats',[['trench coat','camel'],['blazer','navy'],['wool coat','brown']])}${row('Tops',[['shirt','light blue'],['t-shirt','white'],['jumper','beige']])}${row('Dresses',[['wrap dress','black'],['midi dress','burgundy'],['shirt dress','mustard']])}${row('Bottoms',[['wide-leg trousers','grey'],['a-line skirt','red'],['straight-leg jeans','blue']])}</div>
-   <div class="mb ph" style="--r:3deg;--bg:#b86a4c"><div class="fg">${f1}</div></div>
-   <div class="mb ph tall" style="--r:-1.5deg;--bg:#2e4256"><div class="fg">${f2}</div></div>
-   <div class="mb sheet wheel" style="--r:2.5deg"><p class="sh">StyleScan · Paris</p><p class="st">Your colours</p>${wheel}<p class="cap">Choose tones that echo your undertone; keep one hero colour near your face.</p><div class="sw4"><i style="background:#8fc7e8"></i><i style="background:#a0d9cf"></i><i style="background:#7a2e3a"></i><i style="background:#2f4a5a"></i><i style="background:#4a5a2a"></i></div></div>
-   <div class="mb ph" style="--r:-3deg;--bg:#d9d2c5"><div class="fg">${f3}</div></div>
-   <div class="mb flat" style="--r:2deg"><div class="fl">${ic('blazer','green')}${ic('tote bag','black')}${ic('heels','black')}${ic('shirt','white')}</div><p class="cap">The flat lay: one colour story, head to toe.</p></div>
+   <div class="mb sheet tp" style="--r:-4deg"><span class="stamp">No. 01 · Paris</span><p class="sh">StyleScan · Paris</p><p class="st">The wardrobe guide</p>${row('Coats',[['trench coat','camel'],['blazer','navy'],['wool coat','brown']])}${row('Tops',[['shirt','light blue'],['t-shirt','white'],['jumper','beige']])}${row('Dresses',[['wrap dress','black'],['midi dress','burgundy'],['shirt dress','mustard']])}${row('Bottoms',[['wide-leg trousers','grey'],['a-line skirt','red'],['straight-leg jeans','blue']])}</div>
+   <div class="mb ph tp" style="--r:3deg;--bg:#b86a4c"><span class="scrawl sc1">soft tailoring ↘</span><div class="fg">${f1}</div></div>
+   <div class="mb ph tall tp2" style="--r:-1.5deg;--bg:#2e4256"><span class="scrawl sc2">the navy suit, always ✎</span><div class="fg">${f2}</div></div>
+   <div class="mb sheet wheel tp" style="--r:2.5deg"><span class="ring"></span><p class="sh">StyleScan · Paris</p><p class="st">Your colours</p>${wheel}<p class="cap">Choose tones that echo your undertone; keep one hero colour near your face.</p><div class="sw4"><i style="background:#8fc7e8"></i><i style="background:#a0d9cf"></i><i style="background:#7a2e3a"></i><i style="background:#2f4a5a"></i><i style="background:#4a5a2a"></i></div></div>
+   <div class="mb ph tp" style="--r:-3deg;--bg:#d9d2c5"><span class="scrawl sc4">cream on cream ✓</span><div class="fg">${f3}</div></div>
+   <div class="mb flat tp2" style="--r:2deg"><span class="scrawl sc3">one colour story ✂</span><div class="fl">${ic('blazer','green')}${ic('tote bag','black')}${ic('heels','black')}${ic('shirt','white')}</div><p class="cap">The flat lay: one colour story, head to toe.</p></div>
    <div class="mb ph" style="--r:-2deg;--bg:#8a8880"><div class="fg">${f4}</div></div>
    <div class="fab1" style="--r:8deg"></div><div class="fab2" style="--r:-6deg"></div>
   </div></div>`}
@@ -746,7 +771,7 @@ Object.assign(IG.ro,{trainers:'mp',loafers:'mp',boots:'fp','ankle boots':'fp',he
 ITEMRX='('+Object.keys(LI.es).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[-]/g,'\\-')).join('|')+')';
 const ND={'The StyleScan edit':['La selección StyleScan','Selecția StyleScan'],'Discover your style. Know what suits you. Dress with confidence.':['Descubre tu estilo. Sabe qué te favorece. Viste con seguridad.','Descoperă-ți stilul. Află ce ți se potrivește. Îmbracă-te cu încredere.'],
 'StyleScan helps you discover your personal style, explore your colours, build outfits for the weather and your plans, and find each piece across the shops you love.':['StyleScan te ayuda a descubrir tu estilo personal, explorar tus colores, crear looks para el tiempo y tus planes, y encontrar cada prenda en tus tiendas favoritas.','StyleScan te ajută să-ți descoperi stilul personal, să-ți explorezi culorile, să creezi ținute pentru vreme și planurile tale și să găsești fiecare piesă în magazinele preferate.'],
-'Start styling':['Empezar','Începe'],
+'Start styling':['Empezar','Începe'],'Discover your style':['Descubre tu estilo','Descoperă-ți stilul'],'Plans and taste, in a few taps.':['Planes y gustos, en unos toques.','Planuri și gusturi, în câteva atingeri.'],'Find your colours':['Encuentra tus colores','Află-ți culorile'],'Your palette, from a selfie or a quiz.':['Tu paleta, con un selfie o un test.','Paleta ta, dintr-un selfie sau un test.'],'Get your profile':['Tu perfil de estilo','Profilul tău de stil'],'Looks that suit you and the weather.':['Looks que te favorecen y el tiempo.','Ținute care ți se potrivesc și vremii.'],'Build your wardrobe':['Arma tu armario','Construiește-ți garderoba'],'Outfits, piece by piece.':['Looks, prenda a prenda.','Ținute, piesă cu piesă.'],'Shop your style':['Compra tu estilo','Cumpără stilul tău'],'Each piece across the shops you love.':['Cada prenda en tus tiendas favoritas.','Fiecare piesă în magazinele preferate.'],'How StyleScan works':['Cómo funciona StyleScan','Cum funcționează StyleScan'],
 
 'Free personal styling · Prices compared across shops':['Estilismo personal gratis · Precios comparados entre tiendas','Styling personal gratuit · Prețuri comparate între magazine'],
 'United Kingdom (£)':['Reino Unido (£)','Regatul Unit (£)'],'Spain (€)':['España (€)','Spania (€)'],'Romania (lei)':['Rumanía (lei)','România (lei)'],
