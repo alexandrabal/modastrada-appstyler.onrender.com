@@ -94,3 +94,18 @@ Preferences to capture instead of only a shape label: defined waist, relaxed sil
 Data model idea for the app (for later): body_shape_categories, body_proportions, garment_proportions, neckline_types, silhouette_types, fit_preferences, styling_objectives, body_styling_rules, body_rule_exceptions.
 
 Note: the brief's chart of "1,000 rules" is a proposed product allocation, not an industry statistic. Do not present it as data.
+
+## 11. Personal colour (from "Personal Colour", Anuschka Rees, 2025)
+Source topics only: four-season and twelve-season colour analysis; skin undertone, colour depth and contrast; colour draping; jewellery, hair colour and makeup palettes; how to wear colours outside your seasonal palette. The book's exact season palettes are not reproduced here; add them from the book before using season names in the app.
+
+How the app should use these ideas:
+- Undertone first: warm, cool or neutral, read from the skin (the vein and jewellery test is a common check). Undertone decides which family of colours flatters.
+- Depth: light, medium or deep. Match the depth of clothes to the depth of the face: a deep skin tone can carry strong colour near the face; a light one often looks best with softer, lighter tones.
+- Contrast: the difference between hair, skin and eyes. High contrast suits crisp, strong pairings (black and white, bold accents). Low contrast suits soft, tonal dressing. Medium sits between.
+- Draping: hold fabric near the face to see whether the colour brightens or drains the complexion. This is the test behind "keep away from your face."
+- Season vs palette: a season is a shorthand for undertone, depth and contrast together. Four seasons is simpler; twelve seasons adds finer depth and clarity. Use whichever the person understands, but keep the three underlying measures.
+- Jewellery and metals: gold for warm, silver for cool, either for neutral; match the metal to the undertone, not to fashion.
+- Hair and makeup: the palette extends to hair colour and makeup, which should harmonise with the clothes rather than fight them.
+- Outside the palette: a colour outside the season can still work when placed away from the face, used in small amounts (shoes, bags, trousers), or lifted by a neighbouring colour from the palette.
+
+Rule for the stylist: colour advice is a set of tools (undertone, depth, contrast, draping, metals). Name the reason for each suggestion, and say when a colour works because of placement or amount rather than because it is in the palette.
