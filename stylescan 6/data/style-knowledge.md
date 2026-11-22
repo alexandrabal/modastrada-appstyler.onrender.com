@@ -70,3 +70,27 @@ Colour: Color Me Beautiful (Carole Jackson); The Color of Style (David Zyla); Th
 History: The Berg Companion to Fashion (Steele, ed.); Encyclopedia of World Dress and Fashion (Eicher, ed.); Fashion History: A Global View (Welters and Lillethun); The Dictionary of Fashion History (Cumming and Cunnington); The Fashion Reader (Welters and Lillethun).
 Wardrobe and business: The Curated Closet (Anuschka Rees); The Conscious Closet (Elizabeth L. Cline); Fashion from Concept to Consumer (Frings).
 Bibliography sources: European Fashion Heritage Association mega reading list; Harvard and Kent State fashion library guides.
+
+## 10. Body shape and proportion (technical and preference)
+Principle: these are tools for achieving a look, not rules about which bodies may wear what. Establish the look the person wants first. Never recommend hiding or minimising a body by default.
+
+Traditional shape labels (simplified, not scientific; people fall between categories and proportions change):
+- Pear / triangle: narrower shoulders, fuller hips. Explore shoulder details, interesting necklines, structured jackets, varied skirt shapes.
+- Inverted triangle: broader shoulders than hips. Explore wide-leg trousers, fuller skirts, softer shoulder construction.
+- Hourglass: defined waist relative to bust and hips. Explore shaped tailoring, belts, wrap garments, natural proportions.
+- Rectangle: similar bust, waist and hip. Explore layering, belted pieces, peplum details, contrasting lengths.
+- Apple / oval: more volume around the midsection. Explore open-front layers, fluid fabrics, varied necklines, comfortable structured garments.
+- Diamond: greater midsection width. Explore different jacket lengths, neckline shapes, balanced layering.
+
+Proportion tools (more useful than shape labels):
+- Torso-to-leg ratio: garment lengths divide the body visually. The one-third / two-thirds rule: avoid two equal halves by default, but equal halves can be intentional. Examples: shorter jacket with longer trousers; tucked shirt with high-waisted skirt; long coat over a shorter layer; cropped knit with a flowing maxi.
+- Rise (low, mid, high), waist placement (natural, raised, dropped), jacket length (cropped, hip, longline), trouser length (full, cropped, ankle), skirt length (mini, knee, midi, maxi), sleeve length, shoulder construction (structured, dropped, natural), layering length.
+- Necklines frame the upper body: V-neck (vertical opening), crew (closed, classic), scoop (rounded, open), square (geometric), boat (emphasises horizontal line), halter (frames shoulders), sweetheart (curved, structured), high neck (enclosed), off-shoulder (exposes shoulder line), cowl (soft folds). Consider jewellery, hair, fabric and occasion together.
+- Garment variations: trousers (straight, wide-leg, palazzo, flared, bootcut, tapered, cigarette, barrel); skirts (A-line, pencil, pleated, bias-cut, wrap, circle, column); shorts (Bermuda, tailored, relaxed); waistbands (flat-front, pleated, elasticated, paperbag); hems (cropped, ankle, full, floor-length).
+- Height: a traditional reference, but height must not decide what someone can wear. Consider length and movement for long coats, waist and rise for cropped jackets, hem and footwear for wide-leg trousers, drape for maxis, hem position for midis, volume against length for oversized pieces. Monochrome creates continuity; vertical patterns add directional lines.
+
+Preferences to capture instead of only a shape label: defined waist, relaxed silhouette, oversized, structured tailoring, open necklines, more coverage, fitted, flowing fabrics, emphasised shoulders, comfortable waistbands, experimenting with proportions, minimal layering. Measurements should not decide the outfit.
+
+Data model idea for the app (for later): body_shape_categories, body_proportions, garment_proportions, neckline_types, silhouette_types, fit_preferences, styling_objectives, body_styling_rules, body_rule_exceptions.
+
+Note: the brief's chart of "1,000 rules" is a proposed product allocation, not an industry statistic. Do not present it as data.
