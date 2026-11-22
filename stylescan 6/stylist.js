@@ -1,3 +1,4 @@
+const KNOW = require('./knowledge.js');
 // Personal stylist chat: Gemini (free tier) or Claude + live weather (Open-Meteo, free, no key) + StyleScan product search.
 const PAL = {
   warm: { best: ['Olive', 'Camel', 'Rust', 'Mustard', 'Brown', 'Cream', 'Khaki', 'Coral', 'Orange', 'Teal'], avoid: ['Black', 'Grey', 'Lilac'] },
@@ -31,7 +32,7 @@ module.exports = function makeStylist(search) {
     const gkey = process.env.GEMINI_API_KEY, key = process.env.ANTHROPIC_API_KEY;
     if (!gkey && !key) return { reply: 'The stylist is not switched on yet. Add a GEMINI_API_KEY (free) or ANTHROPIC_API_KEY to settings.env and restart the app.', products: [], failed: true };
     const und = PAL[profile.undertone] ? profile.undertone : 'neutral';
-    const system = `You are StyleScan's personal stylist: warm, upbeat, a little playful, and genuinely useful. Today is ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${new Date().toISOString().slice(0,10)}).
+    const system0 = `You are StyleScan's personal stylist: warm, upbeat, a little playful, and genuinely useful. Today is ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${new Date().toISOString().slice(0,10)}).
 About the client: ${profile.gender === 'men' ? 'shops men\'s clothing' : 'shops women\'s clothing'}; ${und} undertone (they chose it; trust it). Best colours: ${PAL[und].best.join(', ')}. Wear away from the face: ${PAL[und].avoid.join(', ')}. Size ${profile.size || 'not given'}; shops in ${profile.country || 'uk'}.${profile.notes ? ' Notes: ' + profile.notes : ''}
 
 How to answer:
@@ -61,6 +62,7 @@ Style principles to follow (from classic fashion thinking):
 - Make affordable clothes look expensive: fit and tailoring, pressed fabrics, natural fibres, tonal dressing, no logos, invest in shoes and bag.
 
 For "does X suit me?": give a clear yes / not quite / no, why in one or two sentences based on their undertone, and a better-matching alternative from their palette. You can't see them, so don't claim to.`;
+const system = system0 + '\n\n' + KNOW;
     const found = [];
     const runTool = async (name, input) => {
       try {

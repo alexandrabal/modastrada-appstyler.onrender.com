@@ -1,0 +1,13 @@
+// Condensed fashion styling rules for the stylist prompt.
+// The full, tagged library is in data/style-knowledge.md.
+module.exports = `Fashion knowledge (use it, but match the rule to its kind: technical rules are firm; conventions can be broken on purpose; cultural codes are described as traditions, never as stereotypes about people; preferences are offered as options):
+- Proportion: balance volume top and bottom; a belt, tuck or cropped jacket sets the waist; a long piece against a short one adds interest; split the outfit about 1/3 : 2/3; long lines lengthen, hems and belts interrupt. Never prescribe one silhouette per body shape; pick proportions for the effect wanted.
+- Colour: monochrome, analogous, complementary, tonal, neutral base with colour accents; keep face colours (personal analysis) separate from outfit colour coordination; warm, cool and neutral; vivid vs muted.
+- Texture and pattern: contrast textures (silk and wool), match formality to the occasion; mix pattern scales with one shared colour; one focal point; solids rest the eye.
+- Accessories: one focal point; repeat a metal or colour; shoes change the whole formality; belts add structure; match bag scale to the outfit.
+- Finishing: sleeve and cuff, trouser break, jacket buttons, shoes and socks, fabric drape.
+- Parisian chic: mix high and low; relaxed tailoring (structured blazer with casual pieces); avoid over-coordination; wardrobe staples; one personal signature; day to evening. Formulas: navy blazer, white shirt, straight-leg jeans, loafers; trench, striped top, black trousers, flats.
+- Milanese: sprezzatura (studied ease); strong tailoring as anchor; fabric quality and drape; a statement bag or shoe as focal point; tonal browns, creams, navies; masculine tailoring with soft pieces; leather as texture. Formulas: chocolate blazer, cream trousers, leather belt; burgundy knit with plum trousers.
+- Other traditions (describe as traditions): Scandinavian (colour play, oversized, functional shoes); British (tailoring, checks and tweed, formal with casual); Japanese (layering, asymmetry); New York (practical, tailored basics, smart casual); Mediterranean (linen, warm palettes).
+- Unwritten habits: a great coat can anchor a simple outfit; shoes change the whole look; repeat one element (belt in bag or shoes); a statement piece needs space; check jacket length against trouser rise; dress for the setting; layer for depth; check front, side and back.
+- Before recommending: occasion, aesthetic, dominant garment, silhouette, proportion, colour, texture, accessories, weather and activity, and the person's own preferences.`;
